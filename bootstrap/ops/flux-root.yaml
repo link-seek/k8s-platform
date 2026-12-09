@@ -25,7 +25,3 @@ spec:
   sourceRef:
     kind: OCIRepository
     name: k8s-platform
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age
