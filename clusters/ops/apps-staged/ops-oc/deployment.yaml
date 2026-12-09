@@ -21,6 +21,7 @@ spec:
         env:
         - {name: OPENCODE_SERVER_PASSWORD, valueFrom: {secretKeyRef: {name: ops-oc-env, key: OPENCODE_SERVER_PASSWORD}}}
         - {name: LITELLM_BASE_URL, value: "http://opencode-go-policy.gateway.svc.cluster.local:14002"}
+        - {name: PATH, value: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/root/.local/share/opencode/bin"}
         - {name: KUBECONFIG, value: /var/run/breakglass/kubeconfig}
         - {name: TALOSCONFIG, value: /var/run/breakglass/talosconfig}
         - {name: HCLOUD_REGION, value: "cn-north-9"}
