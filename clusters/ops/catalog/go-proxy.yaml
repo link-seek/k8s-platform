@@ -21,12 +21,9 @@ spec:
   interval: 5m
   path: ./ops
   prune: true
+  # 目前 artifact 内无 SOPS 密文；引入 *.enc.yaml 时再打开 decryption(secretRef: sops-age)
   wait: true
   timeout: 5m
   sourceRef:
     kind: OCIRepository
     name: go-proxy
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age
