@@ -1,0 +1,32 @@
+# 应用编目：只写"从哪拉"和"装哪个 path"。Deployment/env 在 go-proxy 仓。
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: go-proxy
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: oci://swr.cn-north-9.myhuaweicloud.com/link-seek/go-proxy-manifests
+  ref:
+    tag: latest
+  secretRef:
+    name: swr-creds
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: go-proxy
+  namespace: flux-system
+spec:
+  interval: 5m
+  path: ./ops
+  prune: true
+  wait: true
+  timeout: 5m
+  sourceRef:
+    kind: OCIRepository
+    name: go-proxy
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
