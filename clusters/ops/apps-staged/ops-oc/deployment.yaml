@@ -12,6 +12,7 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: talos-ops-cp-01
+      serviceAccountName: ops-oc-breakglass
       imagePullSecrets: [{name: swr-pull}]
       containers:
       - name: ops-oc
@@ -20,6 +21,8 @@ spec:
         env:
         - {name: OPENCODE_SERVER_PASSWORD, valueFrom: {secretKeyRef: {name: ops-oc-env, key: OPENCODE_SERVER_PASSWORD}}}
         - {name: LITELLM_BASE_URL, value: "http://opencode-go-policy.gateway.svc.cluster.local:14002"}
+        - {name: KUBECONFIG, value: /var/run/breakglass/kubeconfig}
+        - {name: TALOSCONFIG, value: /var/run/breakglass/talosconfig}
         - {name: HCLOUD_REGION, value: "cn-north-9"}
         - {name: GIT_AUTHOR_NAME, value: "ops-oc"}
         - {name: GIT_AUTHOR_EMAIL, value: "ops-oc@local"}
@@ -27,6 +30,7 @@ spec:
         volumeMounts:
         - {name: data, mountPath: /root/.local/share/opencode}
         - {name: workspace, mountPath: /workspace}
+        - {name: breakglass, mountPath: /var/run/breakglass, readOnly: true}
         readinessProbe:
           tcpSocket: {port: 4097}
           initialDelaySeconds: 20
@@ -37,6 +41,7 @@ spec:
       volumes:
       - {name: data, hostPath: {path: /var/lib/ops-oc/data, type: DirectoryOrCreate}}
       - {name: workspace, hostPath: {path: /var/lib/ops-oc/workspace, type: DirectoryOrCreate}}
+      - {name: breakglass, secret: {secretName: ops-oc-breakglass}}
 ---
 apiVersion: v1
 kind: Service
