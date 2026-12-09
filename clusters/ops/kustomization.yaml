@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - namespaces.yaml
   - addons/traefik
+  - rbac
   - apps-staged/ops-oc
   - catalog/go-proxy.yaml
