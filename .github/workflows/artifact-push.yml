@@ -1,0 +1,30 @@
+name: artifact-push
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: artifact-push, cancel-in-progress: false}
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REG: swr.cn-north-9.myhuaweicloud.com/link-seek
+      DEST: swr.cn-north-9.myhuaweicloud.com/link-seek/k8s-platform-manifests
+    steps:
+      - uses: actions/checkout@v4
+      - name: install flux
+        run: curl -fsSL https://fluxcd.io/install.sh | sudo bash
+      - name: login + push
+        env:
+          SWR_LOGIN_USER: ${{ secrets.SWR_LOGIN_USER }}
+          SWR_LOGIN_PASS: ${{ secrets.SWR_LOGIN_PASS }}
+        run: |
+          set -euo pipefail
+          echo "$SWR_LOGIN_PASS" | docker login "$REG" -u "$SWR_LOGIN_USER" --password-stdin
+          flux push artifact "oci://$DEST:latest" \
+            --path=. \
+            --source="$(git config --get remote.origin.url)" \
+            --revision="main@sha1:$(git rev-parse HEAD)" \
+            --ignore-paths '.git/**,.github/**,**/*.md'
+          flux tag artifact "oci://$DEST:latest" --tag "v$(date -u +%Y.%m.%d)-$(git rev-parse --short=7 HEAD)"
