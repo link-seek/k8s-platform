@@ -1,0 +1,12 @@
+# 模板：namespace 级配额（未被引用）
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: default-quota
+  namespace: REPLACE-ME
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
