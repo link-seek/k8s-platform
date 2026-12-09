@@ -10,39 +10,58 @@ spec:
   template:
     metadata: {labels: {app: ops-oc}}
     spec:
+      serviceAccountName: ops-oc-breakglass
       nodeSelector:
         kubernetes.io/hostname: talos-ops-cp-01
-      serviceAccountName: ops-oc-breakglass
       imagePullSecrets: [{name: swr-pull}]
+      initContainers:
+        # CLI 层：与 chart 同构，把 tools-bin 的 /tools 铺进 emptyDir
+        - name: tools
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:a591a828cd03df16e241548d3c2596549d1437bffaa3331c43d672924b05dddd
+          command: ["sh", "-c", "cp -a /tools/. /opt/tools/"]
+          volumeMounts:
+            - {name: tools, mountPath: /opt/tools}
+        # 配置层：把 ops 手册铺进工作区（项目级 AGENTS.md）
+        - name: ops-config
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:715f8d498d4fc081244cf3cb480a5604a97fc43f0aafc1e7c8e89152a795b29c
+          command: ["sh", "-c", "cp -f /cfg/AGENTS.md /workspace/AGENTS.md"]
+          volumeMounts:
+            - {name: ops-cfg, mountPath: /cfg, readOnly: true}
+            - {name: workspace, mountPath: /workspace}
       containers:
-      - name: ops-oc
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-ops:2.3.1
-        args: ["serve", "--port", "4097", "--hostname", "0.0.0.0"]
-        env:
-        - {name: OPENCODE_SERVER_PASSWORD, valueFrom: {secretKeyRef: {name: ops-oc-env, key: OPENCODE_SERVER_PASSWORD}}}
-        - {name: LITELLM_BASE_URL, value: "http://opencode-go-policy.gateway.svc.cluster.local:14002"}
-        - {name: PATH, value: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/root/.local/share/opencode/bin"}
-        - {name: KUBECONFIG, value: /var/run/breakglass/kubeconfig}
-        - {name: TALOSCONFIG, value: /var/run/breakglass/talosconfig}
-        - {name: HCLOUD_REGION, value: "cn-north-9"}
-        - {name: GIT_AUTHOR_NAME, value: "ops-oc"}
-        - {name: GIT_AUTHOR_EMAIL, value: "ops-oc@local"}
-        ports: [{name: http, containerPort: 4097}]
-        volumeMounts:
-        - {name: data, mountPath: /root/.local/share/opencode}
-        - {name: workspace, mountPath: /workspace}
-        - {name: breakglass, mountPath: /var/run/breakglass, readOnly: true}
-        readinessProbe:
-          tcpSocket: {port: 4097}
-          initialDelaySeconds: 20
-          periodSeconds: 10
-        resources:
-          requests: {cpu: 200m, memory: 512Mi}
-          limits: {cpu: "2", memory: 3Gi}
+        - name: ops-oc
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:715f8d498d4fc081244cf3cb480a5604a97fc43f0aafc1e7c8e89152a795b29c
+          workingDir: /workspace
+          args: ["serve", "--port", "4097", "--hostname", "0.0.0.0"]
+          env:
+            - {name: PATH, value: "/opt/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
+            - {name: OPENCODE_SERVER_PASSWORD, valueFrom: {secretKeyRef: {name: ops-oc-env, key: OPENCODE_SERVER_PASSWORD}}}
+            - {name: LITELLM_BASE_URL, value: "http://opencode-go-policy.gateway.svc.cluster.local:14002"}
+            - {name: LITELLM_API_KEY, valueFrom: {secretKeyRef: {name: ops-oc-breakglass, key: litellm-api-key}}}
+            - {name: KUBECONFIG, value: /var/run/breakglass/kubeconfig}
+            - {name: TALOSCONFIG, value: /var/run/breakglass/talosconfig}
+            - {name: HCLOUD_REGION, value: "cn-north-9"}
+            - {name: GIT_AUTHOR_NAME, value: "ops-oc"}
+            - {name: GIT_AUTHOR_EMAIL, value: "ops-oc@local"}
+          ports: [{name: http, containerPort: 4097}]
+          volumeMounts:
+            - {name: tools, mountPath: /opt/tools, readOnly: true}
+            - {name: breakglass, mountPath: /var/run/breakglass, readOnly: true}
+            - {name: data, mountPath: /root/.local/share/opencode}
+            - {name: workspace, mountPath: /workspace}
+          readinessProbe:
+            tcpSocket: {port: 4097}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {cpu: "2", memory: 3Gi}
       volumes:
-      - {name: data, hostPath: {path: /var/lib/ops-oc/data, type: DirectoryOrCreate}}
-      - {name: workspace, hostPath: {path: /var/lib/ops-oc/workspace, type: DirectoryOrCreate}}
-      - {name: breakglass, secret: {secretName: ops-oc-breakglass}}
+        - {name: tools, emptyDir: {}}
+        - {name: ops-cfg, configMap: {name: ops-oc-config}}
+        - {name: breakglass, secret: {secretName: ops-oc-breakglass}}
+        - {name: data, hostPath: {path: /var/mnt/data/ops-oc/data, type: Directory}}
+        - {name: workspace, hostPath: {path: /var/mnt/data/ops-oc/workspace, type: Directory}}
 ---
 apiVersion: v1
 kind: Service
