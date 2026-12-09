@@ -40,6 +40,8 @@ spec:
             - {name: LITELLM_API_KEY, valueFrom: {secretKeyRef: {name: ops-oc-breakglass, key: litellm-api-key}}}
             - {name: KUBECONFIG, value: /var/run/breakglass/kubeconfig}
             - {name: TALOSCONFIG, value: /var/run/breakglass/talosconfig}
+            - {name: KUBECONFIG_A, value: /var/run/a-creds/kubeconfig}
+            - {name: TALOSCONFIG_A, value: /var/run/a-creds/talosconfig}
             - {name: HCLOUD_REGION, value: "cn-north-9"}
             - {name: GIT_AUTHOR_NAME, value: "ops-oc"}
             - {name: GIT_AUTHOR_EMAIL, value: "ops-oc@local"}
@@ -47,6 +49,7 @@ spec:
           volumeMounts:
             - {name: tools, mountPath: /opt/tools, readOnly: true}
             - {name: breakglass, mountPath: /var/run/breakglass, readOnly: true}
+            - {name: a-creds, mountPath: /var/run/a-creds, readOnly: true}
             - {name: data, mountPath: /root/.local/share/opencode}
             - {name: workspace, mountPath: /workspace}
           readinessProbe:
@@ -60,6 +63,7 @@ spec:
         - {name: tools, emptyDir: {}}
         - {name: ops-cfg, configMap: {name: ops-oc-config}}
         - {name: breakglass, secret: {secretName: ops-oc-breakglass}}
+        - {name: a-creds, secret: {secretName: ops-oc-a-creds}}
         - {name: data, hostPath: {path: /var/mnt/data/ops-oc/data, type: Directory}}
         - {name: workspace, hostPath: {path: /var/mnt/data/ops-oc/workspace, type: Directory}}
 ---
