@@ -49,6 +49,7 @@ spec:
           volumeMounts:
             - {name: tools, mountPath: /opt/tools, readOnly: true}
             - {name: breakglass, mountPath: /var/run/breakglass, readOnly: true}
+            - {name: ops-cfg, mountPath: /cfg, readOnly: true}
             - {name: a-creds, mountPath: /var/run/a-creds, readOnly: true}
             - {name: data, mountPath: /root/.local/share/opencode}
             - {name: workspace, mountPath: /workspace}
