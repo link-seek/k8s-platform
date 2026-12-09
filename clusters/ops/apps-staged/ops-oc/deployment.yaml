@@ -24,7 +24,7 @@ spec:
         # 配置层：把 ops 手册铺进工作区（项目级 AGENTS.md）
         - name: ops-config
           image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:715f8d498d4fc081244cf3cb480a5604a97fc43f0aafc1e7c8e89152a795b29c
-          command: ["sh", "-c", "cp -f /cfg/AGENTS.md /workspace/AGENTS.md"]
+          command: ["sh", "-c", "ln -sf /cfg/AGENTS.md /workspace/AGENTS.md"]
           volumeMounts:
             - {name: ops-cfg, mountPath: /cfg, readOnly: true}
             - {name: workspace, mountPath: /workspace}
