@@ -1,0 +1,31 @@
+# 手工 apply 一次：kubectl apply -f bootstrap/ops/flux-root.yaml
+# 不进 clusters/ops/ 的 reconcile 路径，避免 prune 误删根对象。
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: k8s-platform
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: oci://swr.cn-north-9.myhuaweicloud.com/link-seek/k8s-platform-manifests
+  ref:
+    tag: latest
+  secretRef:
+    name: swr-creds
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: k8s-platform-ops
+  namespace: flux-system
+spec:
+  interval: 5m
+  path: ./clusters/ops
+  prune: true
+  sourceRef:
+    kind: OCIRepository
+    name: k8s-platform
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
