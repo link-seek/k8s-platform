@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# 验证 ops-oc break-glass 两台集群的可用性（只读）
+# 验证 ops-oc break-glass 对两套集群的可用性（只读）
 set -euo pipefail
 NS=ops-oc
-pod() { kubectl -n "$NS" get pod -l app=ops-oc --no-headers | awk '{print $1}' | head -1; }
-run() { kubectl -n "$NS" exec "$(pod)" -- sh -c "$1"; }
+run() { kubectl -n "$NS" exec deploy/ops-oc -- sh -c "$1"; }
 
 echo "== pod =="
-kubectl -n "$NS" get pod -l app=ops-oc
+kubectl -n "$NS" get deploy ops-oc
 
 echo "== ops =="
 run 'echo "nodes=$(kubectl get nodes --no-headers | wc -l)"; echo "talos=$(talosctl -n 192.168.1.69 get members 2>/dev/null | grep -c Member)"'
