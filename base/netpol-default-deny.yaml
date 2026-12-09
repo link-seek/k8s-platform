@@ -1,0 +1,14 @@
+# 模板：某 namespace 的默认拒绝（未被引用，按需复制到具体应用仓）
+# 用法：改 metadata.namespace，并显式放行 DNS + 目标上游
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: REPLACE-ME
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
