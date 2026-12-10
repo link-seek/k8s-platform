@@ -16,11 +16,11 @@ Secret `ops-oc-breakglass`（ns `ops-oc`）：
 Secret `peer-creds`（ns `ops-oc`，目标态）：
 | key | 内容 |
 |---|---|
-| `kubeconfig` | A/prod（按 scope：deploy 或 admin） |
-| `talosconfig` | A/prod（仅 admin scope） |
+| `kubeconfig` | A/prod deploy（无 Talos） |
 
 `peer-creds` 常驻（standing），卷必需；缺失时 Pod 不启动（fail-closed）。
-`peer-admin` 为按需现签（TTL，默认不挂载；`grant-a-access` 写入后由 `peer-admin-gc` 回收），卷可选。
+`peer-admin` 为按需现签（TTL，kubeconfig + talosconfig；卷可选，`grant-a-access` 写入后由 `peer-admin-gc` 回收）。
+deploy 身份没有 Talos、没有 nodes（K8s 内置 view 不含集群级 nodes）；nodes/etcd 走 peer-admin。
 
 ## 刷新方式（标准路径）
 日常不手工搬钥匙：跨集群 admin 走现签（`talos-ops` 的 `grant-a-access`），带 TTL 与自动回收；用完 `revoke=true`。
