@@ -11,17 +11,21 @@ data:
     | 集群 | kubeconfig | talosconfig | 入口 |
     |---|---|---|---|
     | ops | `$KUBECONFIG`（默认） | `$TALOSCONFIG` | 192.168.1.69 |
-    | A / prod | `$PEER_KUBECONFIG` | `$PEER_TALOSCONFIG` | 192.168.1.76 |
+    | A / prod（deploy） | `$PEER_KUBECONFIG`（无 Talos） | — | 192.168.1.76 |
+    | A / prod（现签 admin） | `$PEER_ADMIN_KUBECONFIG` | `$PEER_ADMIN_TALOSCONFIG` | 192.168.1.76 |
 
     ```bash
     kubectl get nodes
-    kubectl --kubeconfig "$PEER_KUBECONFIG" get nodes
+    kubectl --kubeconfig "$PEER_KUBECONFIG" get pods -A
     talosctl -n 192.168.1.69 get members
-    talosctl --talosconfig "$PEER_TALOSCONFIG" -n 192.168.1.76 get members
+    talosctl --talosconfig "$PEER_ADMIN_TALOSCONFIG" -n 192.168.1.76 get members
     ```
 
 
     > 常驻：`peer-creds`（`PEER_*`）。现签 admin：`peer-admin`（`PEER_ADMIN_*`，TTL，默认不挂载；用完 revoke）。
+
+
+    > deploy 身份无 Talos、无 nodes（内置 view 不含集群级 nodes）；nodes/etcd 走 `peer-admin` 现签。
 
     ## 工具（都在 PATH）
     kubectl / flux / talosctl / hcloud / aliyun / oci / gh / tailscale
