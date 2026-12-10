@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: peer-gc-script
+  namespace: ops-oc
+data:
+  gc.py: |
+    import json, subprocess, datetime
+    out = subprocess.check_output(
+        ["kubectl", "-n", "ops-oc", "get", "secret", "-l", "peer.link-seek/managed=true", "-o", "json"],
+        text=True,
+    )
+    now = datetime.datetime.now(datetime.timezone.utc)
+    for it in json.loads(out).get("items", []):
+        exp = (it["metadata"].get("annotations") or {}).get("peer.link-seek/expires-at", "")
+        try:
+            t = datetime.datetime.strptime(exp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+        except Exception:
+            continue
+        if t <= now:
+            name = it["metadata"]["name"]
+            subprocess.run(["kubectl", "-n", "ops-oc", "delete", "secret", name], check=False)
+            print("expired:", name, flush=True)
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: peer-admin-gc
+  namespace: ops-oc
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          serviceAccountName: ops-oc-breakglass
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: talos-ops-cp-01
+          imagePullSecrets: [{name: swr-pull}]
+          initContainers:
+            - name: tools
+              image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:a591a828cd03df16e241548d3c2596549d1437bffaa3331c43d672924b05dddd
+              command: ["sh", "-c", "cp -a /tools/. /opt/tools/"]
+              imagePullPolicy: IfNotPresent
+              volumeMounts:
+                - {name: tools, mountPath: /opt/tools}
+          containers:
+            - name: gc
+              image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:715f8d498d4fc081244cf3cb480a5604a97fc43f0aafc1e7c8e89152a795b29c
+              command: ["python3", "/scripts/gc.py"]
+              imagePullPolicy: IfNotPresent
+              env:
+                - {name: PATH, value: "/opt/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: tools, mountPath: /opt/tools, readOnly: true}
+          volumes:
+            - name: scripts
+              configMap: {name: peer-gc-script}
+            - name: tools
+              emptyDir: {}
