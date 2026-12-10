@@ -11,18 +11,17 @@ data:
     | 集群 | kubeconfig | talosconfig | 入口 |
     |---|---|---|---|
     | ops | `$KUBECONFIG`（默认） | `$TALOSCONFIG` | 192.168.1.69 |
-    | A / prod | `$PEER_KUBECONFIG`（回退 `$KUBECONFIG_A`） | `$PEER_TALOSCONFIG`（回退 `$TALOSCONFIG_A`） | 192.168.1.76 |
+    | A / prod | `$PEER_KUBECONFIG` | `$PEER_TALOSCONFIG` | 192.168.1.76 |
 
     ```bash
     kubectl get nodes
-    kubectl --kubeconfig "${PEER_KUBECONFIG:-$KUBECONFIG_A}" get nodes
+    kubectl --kubeconfig "$PEER_KUBECONFIG" get nodes
     talosctl -n 192.168.1.69 get members
-    talosctl --talosconfig "${PEER_TALOSCONFIG:-$TALOSCONFIG_A}" -n 192.168.1.76 get members
+    talosctl --talosconfig "$PEER_TALOSCONFIG" -n 192.168.1.76 get members
     ```
 
 
-    > 迁移期双名并存：优先 `peer-creds` / `PEER_*`，不存在时回退 `ops-oc-a-creds` / `*_A`。
-    > 跨集群 admin 按需现签（talos-ops `grant-a-access`），用完 revoke；日常不常驻 admin。
+    > 常驻：`peer-creds`（`PEER_*`）。现签 admin：`peer-admin`（`PEER_ADMIN_*`，TTL，默认不挂载；用完 revoke）。
 
     ## 工具（都在 PATH）
     kubectl / flux / talosctl / hcloud / aliyun / oci / gh / tailscale
