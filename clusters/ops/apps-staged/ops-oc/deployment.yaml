@@ -40,8 +40,11 @@ spec:
             - {name: LITELLM_API_KEY, valueFrom: {secretKeyRef: {name: ops-oc-breakglass, key: litellm-api-key}}}
             - {name: KUBECONFIG, value: /var/run/breakglass/kubeconfig}
             - {name: TALOSCONFIG, value: /var/run/breakglass/talosconfig}
-            - {name: KUBECONFIG_A, value: /var/run/a-creds/kubeconfig}
-            - {name: TALOSCONFIG_A, value: /var/run/a-creds/talosconfig}
+            # peer-creds 常驻（rename 后）；peer-admin 为现签 admin，可选挂载
+            - {name: PEER_KUBECONFIG, value: /var/run/peer-creds/kubeconfig}
+            - {name: PEER_TALOSCONFIG, value: /var/run/peer-creds/talosconfig}
+            - {name: PEER_ADMIN_KUBECONFIG, value: /var/run/peer-admin/kubeconfig}
+            - {name: PEER_ADMIN_TALOSCONFIG, value: /var/run/peer-admin/talosconfig}
             - {name: HCLOUD_REGION, value: "cn-north-9"}
             - {name: GH_TOKEN, valueFrom: {secretKeyRef: {name: ops-oc-gh, key: GH_TOKEN, optional: true}}}
             - {name: GIT_AUTHOR_NAME, value: "ops-oc"}
@@ -51,7 +54,8 @@ spec:
             - {name: tools, mountPath: /opt/tools, readOnly: true}
             - {name: breakglass, mountPath: /var/run/breakglass, readOnly: true}
             - {name: ops-cfg, mountPath: /cfg, readOnly: true}
-            - {name: a-creds, mountPath: /var/run/a-creds, readOnly: true}
+            - {name: peer-creds, mountPath: /var/run/peer-creds, readOnly: true}
+            - {name: peer-admin, mountPath: /var/run/peer-admin, readOnly: true}
             - {name: data, mountPath: /root/.local/share/opencode}
             - {name: workspace, mountPath: /workspace}
           readinessProbe:
@@ -65,7 +69,8 @@ spec:
         - {name: tools, emptyDir: {}}
         - {name: ops-cfg, configMap: {name: ops-oc-config}}
         - {name: breakglass, secret: {secretName: ops-oc-breakglass}}
-        - {name: a-creds, secret: {secretName: ops-oc-a-creds}}
+        - {name: peer-creds, secret: {secretName: peer-creds}}
+        - {name: peer-admin, secret: {secretName: peer-admin, optional: true}}
         - {name: data, hostPath: {path: /var/mnt/data/ops-oc/data, type: Directory}}
         - {name: workspace, hostPath: {path: /var/mnt/data/ops-oc/workspace, type: Directory}}
 ---
