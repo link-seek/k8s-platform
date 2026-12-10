@@ -13,17 +13,23 @@ Secret `ops-oc-breakglass`（ns `ops-oc`）：
 | `talosconfig` | ops 集群 admin |
 | `litellm-api-key` | 模型网关 key |
 
-Secret `ops-oc-a-creds`（ns `ops-oc`）：
+Secret `peer-creds`（ns `ops-oc`，目标态）：
 | key | 内容 |
 |---|---|
-| `kubeconfig` | A/prod admin |
-| `talosconfig` | A/prod admin |
+| `kubeconfig` | A/prod（按 scope：deploy 或 admin） |
+| `talosconfig` | A/prod（仅 admin scope） |
+
+过渡期：`ops-oc-a-creds` / `KUBECONFIG_A` / `TALOSCONFIG_A` 与 `peer-creds` / `PEER_*` 双名并存。
+`peer-creds` 用 optional 卷挂载，不存在时 Pod 不失败，脚本回退旧名。切换验证全绿后单独 PR 删旧名。
 
 ## 刷新方式（标准路径）
-从仓 secret 读取并写入，不经过 gist：
+日常不手工搬钥匙：跨集群 admin 走现签（`talos-ops` 的 `grant-a-access`），带 TTL 与自动回收；用完 `revoke=true`。
+只读验证用 deploy scope。admin scope 仅救援时签发，不要常驻。
+
+过渡期仍可手工播种（双名并存）：
 ```bash
 # 在能同时访问两套集群的维护机上执行
-kubectl -n ops-oc create secret generic ops-oc-a-creds \
+kubectl -n ops-oc create secret generic peer-creds \
   --from-file=kubeconfig=<A kubeconfig> \
   --from-file=talosconfig=<A talosconfig> \
   --dry-run=client -o yaml | kubectl apply -f -
