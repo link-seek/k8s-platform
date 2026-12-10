@@ -47,6 +47,8 @@ spec:
             - {name: PEER_ADMIN_TALOSCONFIG, value: /var/run/peer-admin/talosconfig}
             - {name: HCLOUD_REGION, value: "cn-north-9"}
             - {name: GH_TOKEN, valueFrom: {secretKeyRef: {name: ops-oc-gh, key: GH_TOKEN, optional: true}}}
+            - {name: ALIBABA_CLOUD_ACCESS_KEY_ID, valueFrom: {secretKeyRef: {name: ops-oc-cloud, key: ALI_AK, optional: true}}}
+            - {name: ALIBABA_CLOUD_ACCESS_KEY_SECRET, valueFrom: {secretKeyRef: {name: ops-oc-cloud, key: ALI_SK, optional: true}}}
             - {name: GIT_AUTHOR_NAME, value: "ops-oc"}
             - {name: GIT_AUTHOR_EMAIL, value: "ops-oc@local"}
           ports: [{name: http, containerPort: 4097}]
@@ -56,6 +58,7 @@ spec:
             - {name: ops-cfg, mountPath: /cfg, readOnly: true}
             - {name: peer-creds, mountPath: /var/run/peer-creds, readOnly: true}
             - {name: peer-admin, mountPath: /var/run/peer-admin, readOnly: true}
+            - {name: cloud-creds, mountPath: /var/run/cloud, readOnly: true}
             - {name: data, mountPath: /root/.local/share/opencode}
             - {name: workspace, mountPath: /workspace}
           readinessProbe:
@@ -71,6 +74,7 @@ spec:
         - {name: breakglass, secret: {secretName: ops-oc-breakglass}}
         - {name: peer-creds, secret: {secretName: peer-creds}}
         - {name: peer-admin, secret: {secretName: peer-admin, optional: true}}
+        - {name: cloud-creds, secret: {secretName: ops-oc-cloud, optional: true}}
         - {name: data, hostPath: {path: /var/mnt/data/ops-oc/data, type: Directory}}
         - {name: workspace, hostPath: {path: /var/mnt/data/ops-oc/workspace, type: Directory}}
 ---

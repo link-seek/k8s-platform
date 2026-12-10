@@ -27,6 +27,14 @@ data:
 
     > deploy 身份无 Talos、无 nodes（内置 view 不含集群级 nodes）；nodes/etcd 走 `peer-admin` 现签。
 
+
+    ## 云 CLI（阿里/华为/OCI）
+    使用前先 `source /cfg/cloud-env.sh`（一次性配置三家的凭据）。
+
+    **软限制（必须遵守）**：云 CLI 的写/改操作必须先说明影响并等待人工确认，包括但不限于
+    `create/delete/update/start/stop/reboot/resize/attach/detach`、网络/安全组/DNS/zone/RAM。
+    只读查询（`list/describe/get/show`）可直接执行。
+
     ## 工具（都在 PATH）
     kubectl / flux / talosctl / hcloud / aliyun / oci / gh / tailscale
 
@@ -42,4 +50,31 @@ data:
     ## 禁区
     - 不要 `talosctl wipe disk` / `reset`，除非人工明确要求
     - 不要动 `/var/mnt/data/k3s-final-20261207` 与 `keys/`
+
+  cloud-env.sh: |
+    #!/bin/sh
+    # source 后可用 hcloud / aliyun / oci（值来自 ops-oc-cloud Secret）
+    if [ -f /var/run/cloud/ALI_AK ]; then
+      export ALIBABA_CLOUD_ACCESS_KEY_ID="$(cat /var/run/cloud/ALI_AK)"
+      export ALIBABA_CLOUD_ACCESS_KEY_SECRET="$(cat /var/run/cloud/ALI_SK)"
+    fi
+    if [ -f /var/run/cloud/HUAWEI_AK ]; then
+      hcloud configure set --cli-profile=default --cli-mode=AKSK --cli-access-key="$(cat /var/run/cloud/HUAWEI_AK)" --cli-secret-key="$(cat /var/run/cloud/HUAWEI_SK)" --cli-region=cn-north-9 >/dev/null 2>&1 || true
+    fi
+    if [ -f /var/run/cloud/OCI_KEY_CONTENT ]; then
+      mkdir -p "$HOME/.oci"; chmod 700 "$HOME/.oci"
+      cat > "$HOME/.oci/oci_api_key.pem" <<EOF
+    $(cat /var/run/cloud/OCI_KEY_CONTENT)
+    EOF
+      chmod 600 "$HOME/.oci/oci_api_key.pem"
+      cat > "$HOME/.oci/config" <<EOF
+    [DEFAULT]
+    user=$(cat /var/run/cloud/OCI_USER)
+    fingerprint=$(cat /var/run/cloud/OCI_FINGERPRINT)
+    tenancy=$(cat /var/run/cloud/OCI_TENANCY)
+    region=$(cat /var/run/cloud/OCI_REGION)
+    key_file=$HOME/.oci/oci_api_key.pem
+    EOF
+      chmod 600 "$HOME/.oci/config"
+    fi
 
