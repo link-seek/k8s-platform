@@ -61,11 +61,11 @@ data:
     if [ -f /var/run/cloud/HUAWEI_AK ]; then
       HW_AK="$(tr -d '\r\n' < /var/run/cloud/HUAWEI_AK)"
       HW_SK="$(tr -d '\r\n' < /var/run/cloud/HUAWEI_SK)"
-      printf 'y\n' | hcloud configure set --cli-profile=default --cli-mode=AKSK --cli-access-key="$HW_AK" --cli-secret-key="$HW_SK" --cli-region=cn-north-9 >/dev/null 2>&1 || true
+      hcloud configure set --cli-profile=default --cli-mode=AKSK --cli-access-key="$HW_AK" --cli-secret-key="$HW_SK" --cli-agree-privacy-statement=true --cli-region=cn-north-9 >/dev/null 2>&1 || true
     fi
     if [ -f /var/run/cloud/OCI_KEY_CONTENT ]; then
       mkdir -p "$HOME/.oci"; chmod 700 "$HOME/.oci"
-      cp /var/run/cloud/OCI_KEY_CONTENT "$HOME/.oci/oci_api_key.pem"
+      if base64 -d /var/run/cloud/OCI_KEY_CONTENT > "$HOME/.oci/oci_api_key.pem" 2>/dev/null; then :; else cp /var/run/cloud/OCI_KEY_CONTENT "$HOME/.oci/oci_api_key.pem"; fi
       chmod 600 "$HOME/.oci/oci_api_key.pem"
       cat > "$HOME/.oci/config" <<EOF
     [DEFAULT]
