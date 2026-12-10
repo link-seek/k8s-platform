@@ -46,6 +46,7 @@ spec:
             - {name: PEER_ADMIN_KUBECONFIG, value: /var/run/peer-admin/kubeconfig}
             - {name: PEER_ADMIN_TALOSCONFIG, value: /var/run/peer-admin/talosconfig}
             - {name: HCLOUD_REGION, value: "cn-north-9"}
+            - {name: GH_TOKEN, valueFrom: {secretKeyRef: {name: ops-oc-gh, key: GH_TOKEN, optional: true}}}
             - {name: GIT_AUTHOR_NAME, value: "ops-oc"}
             - {name: GIT_AUTHOR_EMAIL, value: "ops-oc@local"}
           ports: [{name: http, containerPort: 4097}]
