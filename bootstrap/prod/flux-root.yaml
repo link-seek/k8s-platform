@@ -1,4 +1,6 @@
-# prod 引导模板：由 prod 智能体按 ops 同结构填充后手工 apply。
+# prod 引导：手工 apply 一次（写 flux-system，需人工单独确认）。
+# 只建 OCIRepository + 根 Kustomization；资源在 clusters/prod/ 下按依赖链展开。
+# 前置：swr-creds、sops-age 已存在；k8s-platform-manifests:latest 已发布。
 # kubectl apply -f bootstrap/prod/flux-root.yaml
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
@@ -22,6 +24,8 @@ spec:
   interval: 5m
   path: ./clusters/prod
   prune: true
+  # 根只下发子 Kustomization；逐级就绪由子对象的 dependsOn + wait 保证。
+  timeout: 5m
   sourceRef:
     kind: OCIRepository
     name: k8s-platform

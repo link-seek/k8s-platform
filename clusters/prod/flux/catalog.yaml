@@ -1,0 +1,16 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-catalog
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/prod/catalog
+  prune: true
+  wait: true
+  timeout: 10m
+  dependsOn:
+    - name: prod-ingress-nginx
+  sourceRef:
+    kind: OCIRepository
+    name: k8s-platform
