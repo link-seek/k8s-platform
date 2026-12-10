@@ -55,24 +55,24 @@ data:
     #!/bin/sh
     # source 后可用 hcloud / aliyun / oci（值来自 ops-oc-cloud Secret）
     if [ -f /var/run/cloud/ALI_AK ]; then
-      export ALIBABA_CLOUD_ACCESS_KEY_ID="$(cat /var/run/cloud/ALI_AK)"
-      export ALIBABA_CLOUD_ACCESS_KEY_SECRET="$(cat /var/run/cloud/ALI_SK)"
+      export ALIBABA_CLOUD_ACCESS_KEY_ID="$(tr -d '\r\n' < /var/run/cloud/ALI_AK)"
+      export ALIBABA_CLOUD_ACCESS_KEY_SECRET="$(tr -d '\r\n' < /var/run/cloud/ALI_SK)"
     fi
     if [ -f /var/run/cloud/HUAWEI_AK ]; then
-      hcloud configure set --cli-profile=default --cli-mode=AKSK --cli-access-key="$(cat /var/run/cloud/HUAWEI_AK)" --cli-secret-key="$(cat /var/run/cloud/HUAWEI_SK)" --cli-region=cn-north-9 >/dev/null 2>&1 || true
+      HW_AK="$(tr -d '\r\n' < /var/run/cloud/HUAWEI_AK)"
+      HW_SK="$(tr -d '\r\n' < /var/run/cloud/HUAWEI_SK)"
+      printf 'y\n' | hcloud configure set --cli-profile=default --cli-mode=AKSK --cli-access-key="$HW_AK" --cli-secret-key="$HW_SK" --cli-region=cn-north-9 >/dev/null 2>&1 || true
     fi
     if [ -f /var/run/cloud/OCI_KEY_CONTENT ]; then
       mkdir -p "$HOME/.oci"; chmod 700 "$HOME/.oci"
-      cat > "$HOME/.oci/oci_api_key.pem" <<EOF
-    $(cat /var/run/cloud/OCI_KEY_CONTENT)
-    EOF
+      cp /var/run/cloud/OCI_KEY_CONTENT "$HOME/.oci/oci_api_key.pem"
       chmod 600 "$HOME/.oci/oci_api_key.pem"
       cat > "$HOME/.oci/config" <<EOF
     [DEFAULT]
-    user=$(cat /var/run/cloud/OCI_USER)
-    fingerprint=$(cat /var/run/cloud/OCI_FINGERPRINT)
-    tenancy=$(cat /var/run/cloud/OCI_TENANCY)
-    region=$(cat /var/run/cloud/OCI_REGION)
+    user=$(tr -d '\r\n' < /var/run/cloud/OCI_USER)
+    fingerprint=$(tr -d '\r\n' < /var/run/cloud/OCI_FINGERPRINT)
+    tenancy=$(tr -d '\r\n' < /var/run/cloud/OCI_TENANCY)
+    region=$(tr -d '\r\n' < /var/run/cloud/OCI_REGION)
     key_file=$HOME/.oci/oci_api_key.pem
     EOF
       chmod 600 "$HOME/.oci/config"
