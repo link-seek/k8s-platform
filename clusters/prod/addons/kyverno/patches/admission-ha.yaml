@@ -1,0 +1,5 @@
+# 官方 HA 指引：admission controller 无 leader election（webhook 请求由所有副本分担），
+# 高可用最低副本数为 3。单副本重启窗口期 failurePolicy=Fail 会拒全集群写入（2026-12-11 实测）。
+- op: replace
+  path: /spec/replicas
+  value: 3
