@@ -1,0 +1,18 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-cert-manager-resources
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/prod/addons/cert-manager-resources
+  # 只补 resources 字段（SSA 部分合并）；cert-manager 本体不在 Git（#198 遗留）
+  prune: false
+  force: true
+  wait: true
+  timeout: 5m
+  dependsOn:
+    - name: prod-namespaces
+  sourceRef:
+    kind: OCIRepository
+    name: k8s-platform
