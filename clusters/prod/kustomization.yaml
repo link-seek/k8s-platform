@@ -16,5 +16,6 @@ resources:
   - flux/apps-infisical.yaml
   - flux/apps-gateway-aux.yaml
   - flux/addons-kyverno.yaml
+  - flux/policy-kyverno.yaml
   - flux/addons-metrics-server.yaml
   - flux/addons-flannel-mtu.yaml

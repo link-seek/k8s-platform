@@ -1,0 +1,5 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# 策略单一真源在 base/policy/，这里只引用，避免 prod 副本漂移。
+resources:
+  - ../../../base/policy

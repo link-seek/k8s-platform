@@ -8,6 +8,11 @@ kind: ValidatingPolicy
 metadata:
   name: disallow-privileged
 spec:
+  evaluation:
+    background:
+      enabled: true
+    admission:
+      enabled: true
   validationActions: [Deny]
   matchConstraints:
     resourceRules:
@@ -19,7 +24,7 @@ spec:
       matchExpressions:
         - key: kubernetes.io/metadata.name
           operator: NotIn
-          values: ["longhorn-system"]
+          values: ["kube-system", "kyverno", "flux-system", "kube-node-lease", "kube-public", "longhorn-system"]
   validations:
     - expression: "object.spec.containers.all(c, !has(c.securityContext) || !has(c.securityContext.privileged) || c.securityContext.privileged == false)"
       message: "privileged containers are not allowed (GitOps)"
@@ -29,6 +34,11 @@ kind: ValidatingPolicy
 metadata:
   name: disallow-host-namespaces
 spec:
+  evaluation:
+    background:
+      enabled: true
+    admission:
+      enabled: true
   validationActions: [Deny]
   matchConstraints:
     resourceRules:
@@ -51,6 +61,11 @@ kind: ValidatingPolicy
 metadata:
   name: disallow-host-path
 spec:
+  evaluation:
+    background:
+      enabled: true
+    admission:
+      enabled: true
   validationActions: [Deny]
   matchConstraints:
     resourceRules:
@@ -72,6 +87,11 @@ kind: ValidatingPolicy
 metadata:
   name: require-resources
 spec:
+  evaluation:
+    background:
+      enabled: true
+    admission:
+      enabled: true
   validationActions: [Deny]
   matchConstraints:
     resourceRules:
@@ -101,6 +121,11 @@ kind: ValidatingPolicy
 metadata:
   name: disallow-latest-tag
 spec:
+  evaluation:
+    background:
+      enabled: true
+    admission:
+      enabled: true
   validationActions: [Deny]
   matchConstraints:
     resourceRules:
@@ -122,6 +147,11 @@ kind: ValidatingPolicy
 metadata:
   name: restrict-image-registries
 spec:
+  evaluation:
+    background:
+      enabled: true
+    admission:
+      enabled: true
   validationActions: [Deny]
   matchConstraints:
     resourceRules:
