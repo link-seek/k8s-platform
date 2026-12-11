@@ -1,0 +1,18 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-policy
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/prod/policy
+  # adoption：与旧根双跑同名策略，force 接管；diff 清零后旧根退役时随之翻 prune。
+  prune: false
+  force: true
+  wait: true
+  timeout: 5m
+  dependsOn:
+    - name: prod-kyverno
+  sourceRef:
+    kind: OCIRepository
+    name: k8s-platform

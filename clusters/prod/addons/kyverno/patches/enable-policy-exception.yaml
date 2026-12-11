@@ -1,0 +1,6 @@
+# Kyverno CEL PolicyException 开关（k8s-platform#4 第 0 步）。
+# 用 JSON6902 按下标替换 args 中的 --enablePolicyException=false。
+# 下标对 vendored install.yaml（v1.20.0）逐个核验过；升级版本前必须重新核验。
+- op: replace
+  path: /spec/template/spec/containers/0/args/30
+  value: --enablePolicyException=true
