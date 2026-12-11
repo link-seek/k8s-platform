@@ -9,3 +9,4 @@ resources:
 - certificate-litellm.yaml
 - certificate-yingxin.yaml
 - middleware-yingxin.yaml
+- middleware-erpnext.yaml
