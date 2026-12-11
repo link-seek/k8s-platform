@@ -17,3 +17,19 @@ patches:
     name: kyverno-reports-controller
   patch: "- op: replace\n  path: /spec/template/spec/containers/0/args/22\n  value:\
     \ --enablePolicyException=true\n"
+- target:
+    kind: Deployment
+    name: kyverno-admission-controller
+  patch: "- op: add\n  path: /spec/template/spec/containers/0/args/-\n  value: --exceptionNamespace=*"
+- target:
+    kind: Deployment
+    name: kyverno-background-controller
+  patch: "- op: add\n  path: /spec/template/spec/containers/0/args/-\n  value: --exceptionNamespace=*"
+- target:
+    kind: Deployment
+    name: kyverno-reports-controller
+  patch: "- op: add\n  path: /spec/template/spec/containers/0/args/-\n  value: --exceptionNamespace=*"
+- target:
+    kind: Deployment
+    name: kyverno-admission-controller
+  path: patches/admission-ha.yaml
