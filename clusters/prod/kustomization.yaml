@@ -10,7 +10,6 @@ resources:
   - flux/apps-gpt-go-policy.yaml
   - flux/apps-ingress-ali.yaml
   - flux/apps-omnara.yaml
-  - flux/apps-omnara-old-gateways.yaml
   - flux/apps-opencode.yaml
   - flux/apps-erpnext.yaml
   - flux/apps-cognee-trial.yaml
