@@ -1,5 +1,5 @@
 # 精确例外：ingress-ali 的 traefik-ali 必须 hostNetwork（阿里云入口绑 EIP）。
-# 只匹配 ingress-ali ns 内的 traefik-ali-* Pod。
+# 匹配 Deployment 与 Pod 两种对象（dry-run 时对象是 Deployment，真正创建时 autogen 补 Pod）。
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
@@ -11,4 +11,4 @@ spec:
     name: disallow-host-namespaces
   matchConditions:
   - name: traefik-ali-only
-    expression: "object.metadata.name.startsWith('traefik-ali-')"
+    expression: "object.metadata.name.startsWith('traefik-ali')"

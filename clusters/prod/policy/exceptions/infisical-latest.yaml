@@ -11,4 +11,4 @@ spec:
     name: disallow-latest-tag
   matchConditions:
   - name: infisical-only
-    expression: "object.metadata.name.startsWith('infisical-')"
+    expression: "object.metadata.name.startsWith('infisical')"
