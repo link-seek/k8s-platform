@@ -157,7 +157,7 @@ spec:
             secretKeyRef:
               key: SMTP_PASS
               name: opencode-team-env
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-team@sha256:f981dde9897bbd9a2aa5bf34204b2401481002c75e591445568153397b5ae731
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-team@sha256:969aec251eaeae439076ad818f4ff133c312057208ddc74d896e4fcf69907e55
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -229,7 +229,7 @@ spec:
         - /bin/sh
         - -c
         - cp -a /root/. /seed/
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-team@sha256:f981dde9897bbd9a2aa5bf34204b2401481002c75e591445568153397b5ae731
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-team@sha256:969aec251eaeae439076ad818f4ff133c312057208ddc74d896e4fcf69907e55
         imagePullPolicy: IfNotPresent
         name: root-home-seed
         resources:
