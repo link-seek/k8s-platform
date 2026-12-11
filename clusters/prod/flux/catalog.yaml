@@ -9,8 +9,6 @@ spec:
   prune: true
   wait: true
   timeout: 10m
-  dependsOn:
-    - name: prod-ingress-nginx
   sourceRef:
     kind: OCIRepository
     name: k8s-platform
