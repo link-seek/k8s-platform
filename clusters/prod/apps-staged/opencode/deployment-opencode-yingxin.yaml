@@ -1,0 +1,250 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: opencode
+    app.kubernetes.io/instance: opencode-yingxin-opencode-yingxin
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: opencode
+    helm.sh/chart: opencode-0.2.4_991095ef5620
+    helm.toolkit.fluxcd.io/name: opencode-yingxin
+    helm.toolkit.fluxcd.io/namespace: flux-system
+  name: opencode
+  namespace: opencode-yingxin
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: opencode
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: opencode
+        app.kubernetes.io/instance: opencode-yingxin-opencode-yingxin
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: opencode
+        helm.sh/chart: opencode-0.2.4_991095ef5620
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - preference:
+              matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - host-192-168-1-76
+            weight: 100
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: node.link-seek/size
+                operator: NotIn
+                values:
+                - small
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app: opencode
+              namespaces:
+              - opencode-team
+              - opencode-xieyucheng
+              - opencode-yingxin
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      containers:
+      - args:
+        - serve
+        - --port
+        - '4097'
+        - --hostname
+        - 0.0.0.0
+        command:
+        - /bin/sh
+        - /entrypoint/entrypoint.sh
+        env:
+        - name: PIPELINE_MANAGED
+          value: 'true'
+        - name: COGNEE_BASE_URL
+          value: http://cognee.cognee-trial.svc.cluster.local:8001
+        - name: COGNEE_BROKER_URL
+          value: http://cognee-token-broker.cognee-trial.svc.cluster.local:8787
+        - name: COGNEE_BROKER_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: COGNEE_BROKER_TOKEN
+              name: opencode-yingxin-env
+        - name: COGNEE_DEFAULT_USER
+          value: yingxin
+        - name: COGNEE_ALLOW_DEFAULT_IDENTITY
+          value: '1'
+        - name: COGNEE_IDLE_DEBOUNCE_MS
+          value: '60000'
+        - name: COGNEE_MIN_TRANSCRIPT_CHARS
+          value: '80'
+        - name: COGNEE_DEBUG
+          value: '1'
+        - name: LITELLM_BASE_URL
+          value: http://opencode-go-policy.gateway.svc.cluster.local:14002
+        - name: SSH_TARGETS
+          value: mesh-hw-21 mesh-hw-41
+        - name: SMTP_HOST
+          value: smtp.163.com
+        - name: SMTP_PORT
+          value: '465'
+        - name: SMTP_USER
+          value: 122306789@163.com
+        - name: SMTP_FROM
+          value: 122306789@163.com
+        - name: MAIL_DEFAULT_TO
+          value: xieyucheng@outlook.com
+        - name: BROWSER_CDP_URL
+          value: ws://browserless.gateway.svc.cluster.local:3000/chromium
+        - name: OPEN_DESIGN_BROWSER_URL
+          value: http://browserless.gateway.svc.cluster.local:3000
+        - name: LITELLM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: LITELLM_API_KEY
+              name: opencode-yingxin-env
+        - name: COROUTER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: COROUTER_API_KEY
+              name: opencode-yingxin-env
+        - name: GH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: GH_TOKEN
+              name: opencode-yingxin-env
+        - name: OPENCODE_SERVER_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: OPENCODE_SERVER_PASSWORD
+              name: opencode-yingxin-env
+        - name: V100_SSH_KEY
+          valueFrom:
+            secretKeyRef:
+              key: V100_SSH_KEY
+              name: opencode-yingxin-env
+        - name: CLOUDFLARE_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: CLOUDFLARE_API_TOKEN
+              name: opencode-yingxin-env
+        - name: CF_AI_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: CF_AI_TOKEN
+              name: opencode-yingxin-env
+        - name: HCLOUD_AK
+          valueFrom:
+            secretKeyRef:
+              key: HCLOUD_AK
+              name: opencode-yingxin-env
+        - name: HCLOUD_SK
+          valueFrom:
+            secretKeyRef:
+              key: HCLOUD_SK
+              name: opencode-yingxin-env
+        - name: SMTP_PASS
+          valueFrom:
+            secretKeyRef:
+              key: SMTP_PASS
+              name: opencode-yingxin-env
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:2c5947b793de2b8adbfa476462c892a2d84f8b3d0077f648c00e794ebe556e7f
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /
+            port: 4097
+            scheme: HTTP
+          initialDelaySeconds: 180
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 10
+        name: opencode
+        ports:
+        - containerPort: 4097
+          name: http
+          protocol: TCP
+        - containerPort: 2222
+          name: ssh
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /
+            port: 4097
+            scheme: HTTP
+          initialDelaySeconds: 90
+          periodSeconds: 15
+          successThreshold: 1
+          timeoutSeconds: 10
+        resources:
+          limits:
+            cpu: '3'
+            memory: 8Gi
+          requests:
+            cpu: 150m
+            memory: 1Gi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /workspace
+          name: prod-work
+        - mountPath: /root/.local/share/opencode
+          name: prod-data
+        - mountPath: /entrypoint
+          name: entrypoint
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: swr-pull
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - mkdir -p /workspace /root/.local/share/opencode && chown root:root /workspace
+          /root/.local/share/opencode || true
+        env:
+        - name: LITELLM_BASE_URL
+          value: http://opencode-go-policy.gateway.svc.cluster.local:14002
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:2c5947b793de2b8adbfa476462c892a2d84f8b3d0077f648c00e794ebe556e7f
+        imagePullPolicy: IfNotPresent
+        name: init-dirs
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /workspace
+          name: prod-work
+        - mountPath: /root/.local/share/opencode
+          name: prod-data
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: prod-work
+        persistentVolumeClaim:
+          claimName: opencode-work
+      - name: prod-data
+        persistentVolumeClaim:
+          claimName: opencode-data
+      - configMap:
+          defaultMode: 493
+          name: opencode-entrypoint
+        name: entrypoint
