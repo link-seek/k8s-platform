@@ -1,0 +1,11 @@
+# gateway ns 本地 redirect-https（opencode-xieyucheng 那个是 ns 级，跨 ns 引用不到）。
+# 与 opencode-root-web 的行为一致：http → https 301。
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: gateway
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true

@@ -30,3 +30,38 @@ spec:
     services:
     - name: opencode
       port: 4097
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: litellm-root
+  namespace: gateway
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - kind: Rule
+    # #192：litellm.xieyucheng.top 的对外职能转给 opencode-go-policy（14002）
+    match: Host(`litellm.xieyucheng.top`)
+    services:
+    - name: opencode-go-policy
+      port: 14002
+  tls: {}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: litellm-root-web
+  namespace: gateway
+spec:
+  entryPoints:
+  - web
+  routes:
+  - kind: Rule
+    match: Host(`litellm.xieyucheng.top`)
+    middlewares:
+    - name: redirect-https
+    services:
+    - name: opencode-go-policy
+      port: 14002
+  tls: {}
