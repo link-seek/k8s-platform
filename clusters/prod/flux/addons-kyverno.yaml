@@ -8,6 +8,8 @@ spec:
   path: ./clusters/prod/addons/kyverno
   # adoption：与旧根双跑同内容；#4 的安装值改动（PolicyException）另开 PR。
   prune: false
+  # adoption 期：旧根已拥有部分字段，force 接管；diff 清零后随 prune 一起翻回 false。
+  force: true
   wait: true
   timeout: 10m
   dependsOn:

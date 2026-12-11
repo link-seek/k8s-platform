@@ -8,6 +8,8 @@ spec:
   path: ./clusters/prod/apps-staged/omnara
   # adoption：#198 第 4 项，prune:false；diff 清零后单独 PR 翻 true。
   prune: false
+  # adoption 期：旧根已拥有部分字段，force 接管；diff 清零后随 prune 一起翻回 false。
+  force: true
   wait: true
   timeout: 10m
   # 仓内 Secret 为 SOPS 密文，子 KS 自己声明解密（不继承根 KS）。

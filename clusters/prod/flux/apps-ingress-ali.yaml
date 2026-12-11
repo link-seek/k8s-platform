@@ -8,6 +8,8 @@ spec:
   path: ./clusters/prod/apps-staged/ingress-ali
   # adoption：#198 第 3 项，prune:false；diff 清零后单独 PR 翻 true。
   prune: false
+  # adoption 期：旧根已拥有部分字段，force 接管；diff 清零后随 prune 一起翻回 false。
+  force: true
   wait: true
   timeout: 5m
   dependsOn:
