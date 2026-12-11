@@ -8,3 +8,4 @@ resources:
   - flux/catalog.yaml
   - flux/apps-demo.yaml
   - flux/apps-gpt-go-policy.yaml
+  - flux/apps-ingress-ali.yaml
