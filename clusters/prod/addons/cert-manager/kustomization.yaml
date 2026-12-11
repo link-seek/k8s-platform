@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# cert-manager v1.21.3 上游清单纳管（此前是 kubectl apply 命令式安装，2026-12-11 事故后收编）。
+# 镜像统一走 SWR（quay.io 国内拉不动）；Deployment 已补 requests/limits（require-resources Deny）。
+resources:
+- install.yaml
