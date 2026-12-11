@@ -38,6 +38,8 @@ spec:
             - {name: OPENCODE_SERVER_PASSWORD, valueFrom: {secretKeyRef: {name: ops-oc-env, key: OPENCODE_SERVER_PASSWORD}}}
             - {name: LITELLM_BASE_URL, value: "http://opencode-go-policy.gateway.svc.cluster.local:14002"}
             - {name: LITELLM_API_KEY, valueFrom: {secretKeyRef: {name: ops-oc-breakglass, key: litellm-api-key}}}
+            # OpenDesign Go（corouter provider）密钥：镜像内 opencode.json 引 env:COROUTER_API_KEY
+            - {name: COROUTER_API_KEY, valueFrom: {secretKeyRef: {name: ops-oc-env, key: COROUTER_API_KEY}}}
             - {name: KUBECONFIG, value: /var/run/breakglass/kubeconfig}
             - {name: TALOSCONFIG, value: /var/run/breakglass/talosconfig}
             # peer-creds 常驻（rename 后）；peer-admin 为现签 admin，可选挂载
