@@ -45,13 +45,13 @@ metadata:
   namespace: ingress-nginx
 rules:
 - apiGroups:
-  - ""
+  - ''
   resources:
   - namespaces
   verbs:
   - get
 - apiGroups:
-  - ""
+  - ''
   resources:
   - configmaps
   - pods
@@ -62,7 +62,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - ""
+  - ''
   resources:
   - services
   verbs:
@@ -107,7 +107,7 @@ rules:
   verbs:
   - create
 - apiGroups:
-  - ""
+  - ''
   resources:
   - events
   verbs:
@@ -135,7 +135,7 @@ metadata:
   namespace: ingress-nginx
 rules:
 - apiGroups:
-  - ""
+  - ''
   resources:
   - secrets
   verbs:
@@ -153,7 +153,7 @@ metadata:
   name: ingress-nginx
 rules:
 - apiGroups:
-  - ""
+  - ''
   resources:
   - configmaps
   - endpoints
@@ -172,13 +172,13 @@ rules:
   - list
   - watch
 - apiGroups:
-  - ""
+  - ''
   resources:
   - nodes
   verbs:
   - get
 - apiGroups:
-  - ""
+  - ''
   resources:
   - services
   verbs:
@@ -194,7 +194,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - ""
+  - ''
   resources:
   - events
   verbs:
@@ -560,6 +560,13 @@ spec:
           runAsUser: 65532
           seccompProfile:
             type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
       nodeSelector:
         kubernetes.io/os: linux
       restartPolicy: OnFailure
@@ -616,6 +623,13 @@ spec:
           runAsUser: 65532
           seccompProfile:
             type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
       nodeSelector:
         kubernetes.io/os: linux
       restartPolicy: OnFailure
