@@ -7,3 +7,5 @@ resources:
 - ingressroutes.yaml
 - middleware-redirect-https.yaml
 - certificate-litellm.yaml
+- certificate-yingxin.yaml
+- middleware-yingxin.yaml
