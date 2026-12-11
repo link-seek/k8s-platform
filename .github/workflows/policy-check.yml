@@ -1,0 +1,35 @@
+name: policy-check
+# PR 阶段就用与集群同源的 Kyverno 策略拦清单（shift-left），并校验 kustomize 树。
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: kustomize build（ops / prod）
+        run: |
+          set -euo pipefail
+          for d in clusters/ops clusters/prod; do
+            if [ -f "$d/kustomization.yaml" ]; then
+              kubectl kustomize "$d" >/dev/null
+              echo "kustomize $d: ok"
+            fi
+          done
+      - name: kyverno policy smoke
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/kyverno
+          curl -fsSL "https://github.com/kyverno/kyverno/releases/download/v1.20.0/kyverno-cli_v1.20.0_linux_x86_64.tar.gz" \
+            -o /tmp/kyverno/kyverno-cli.tar.gz
+          tar xzf /tmp/kyverno/kyverno-cli.tar.gz -C /tmp/kyverno
+          /tmp/kyverno/kyverno apply base/policy/kyverno.yaml --resource policy/kyverno/test-good.yaml
+          if /tmp/kyverno/kyverno apply base/policy/kyverno.yaml --resource policy/kyverno/test-bad.yaml; then
+            echo "FAIL: bad manifest 未被 Kyverno 拦截"; exit 1
+          fi
+          echo "kyverno smoke: good=pass bad=deny"
