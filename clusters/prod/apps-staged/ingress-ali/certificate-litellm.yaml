@@ -1,0 +1,16 @@
+# #192：给 litellm.linkseek.net.cn 单独签证书（xieyucheng 通配符不覆盖 linkseek 注册域）。
+# Issuer letsencrypt-cloudflare（DNS-01）已在集群里，Secret 由 cert-manager 写入 gateway ns。
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: litellm-linkseek
+  namespace: gateway
+spec:
+  dnsNames:
+    - litellm.linkseek.net.cn
+  secretName: litellm-linkseek-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-cloudflare
+  usages:
+    - server auth
