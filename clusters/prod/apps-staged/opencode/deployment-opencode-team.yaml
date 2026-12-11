@@ -74,7 +74,8 @@ spec:
         - name: TMPDIR
           value: /tmp
         - name: LITELLM_BASE_URL
-          value: http://100.127.163.22:4000
+          # #192 退役 litellm：team 改走与 xieyucheng/yingxin 一致的 go-proxy
+          value: http://opencode-go-policy.gateway.svc.cluster.local:14002
         - name: SSH_TARGETS
           value: mesh-hw-21 mesh-hw-41
         - name: SMTP_HOST
