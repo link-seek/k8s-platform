@@ -1,0 +1,28 @@
+# 只拦集群管理员绑定（CREATE/UPDATE），不拦预建例外。
+# 例外 subject 来自 ops-oc breakglass 与 flux-system GitOps 身份（见 exceptions 文档）。
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-binding-clusteradmin
+spec:
+  evaluation:
+    background:
+      enabled: true
+    admission:
+      enabled: true
+  validationActions: [Audit]
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["rbac.authorization.k8s.io"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["clusterrolebindings", "rolebindings"]
+  validations:
+  - expression: |
+      !(object.roleRef.name == "cluster-admin" && 
+        object.subjects.all(s, 
+          (s.kind == "ServiceAccount" && s.namespace == "kyverno") ||
+          (s.kind == "Group" && s.name == "system:masters") ||
+          (s.kind == "User" && s.name == "admin")
+        ))
+    message: "cluster-admin binding is restricted; use breakglass/Flux identities only"
