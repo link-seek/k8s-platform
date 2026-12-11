@@ -65,4 +65,3 @@ spec:
     services:
     - name: opencode-go-policy
       port: 14002
-  tls: {}
