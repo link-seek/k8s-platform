@@ -1,0 +1,31 @@
+# 应用编目：只写"从哪拉、装哪个 path"。Deployment/Service 在 go-proxy 仓。
+# 迁移不变量（talos-ops#3 §8）：Service 名 opencode-go-policy/opendesign-go-policy、
+# namespace gateway、端口 14002/14003 不变；换的只是镜像 digest 与 Deployment 名。
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: go-proxy
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: oci://swr.cn-north-9.myhuaweicloud.com/link-seek/go-proxy-manifests
+  ref:
+    tag: latest
+  secretRef:
+    name: swr-creds
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: go-proxy
+  namespace: flux-system
+spec:
+  interval: 5m
+  path: ./prod
+  # 双跑期不 prune：旧 Deployment 由旧根管理，新根只接管自己的对象。
+  prune: false
+  wait: true
+  timeout: 10m
+  sourceRef:
+    kind: OCIRepository
+    name: go-proxy

@@ -1,16 +1,22 @@
-# prod（待另一个智能体按 ops 同结构实施）
+# prod（A 集群）平台层
 
-需要产出：
+结构（Flux 依赖链，逐级 `dependsOn` + `wait:true`）：
 
 ```
-clusters/prod/kustomization.yaml
-clusters/prod/namespaces.yaml
-clusters/prod/addons/            # ingress-nginx（与 ops 的 traefik 不同，各自独立）
-clusters/prod/catalog/go-proxy.yaml
-clusters/prod/apps-staged/litellm-prod/
-bootstrap/prod/flux-root.yaml    # 已有模板，直接 apply 前检查 secret
+clusters/prod/
+  kustomization.yaml              # 根：只放 flux/ 三个子 Kustomization
+  namespaces/namespaces.yaml      # gateway（privileged）等共享 ns
+  addons/ingress-nginx/           # A 用 ingress-nginx（与 ops 的 traefik 各自独立）
+  catalog/go-proxy.yaml           # 应用编目：path 指向 go-proxy 仓 ./prod
+  flux/
+    namespaces.yaml               # prod-namespaces
+    addons-ingress-nginx.yaml     # prod-ingress-nginx ← dependsOn prod-namespaces
+    catalog.yaml                  # prod-catalog        ← dependsOn prod-ingress-nginx
 ```
 
-约束见 talos-ops#3 §8「迁移不变量」：Service 名 / namespace / 端口不变，先双跑再切 selector。
+约束（talos-ops#3 §8）：
 
-A = prod 已确认（talos-poc 即 prod 机器仓）。
+- Service 名 `opencode-go-policy` / `opendesign-go-policy`、namespace `gateway`、端口 14002/14003 不变。
+- 先双跑（临时 Deployment 名）再切 Service selector；同名原地替换禁止。
+- `apps-staged/<app>/` 上限 10 个目录，超限先建应用仓再迁。
+- 切流步骤见 `docs/runbooks/prod-cutover.md`；bootstrap apply 写 flux-system，必须人工单独确认。

@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# prod 根：只放 Flux 子 Kustomization（依赖链 namespaces → ingress → catalog）。
+# 真正的资源在各子路径里，避免根对象与工作负载同批 reconcile。
+resources:
+  - flux/namespaces.yaml
+  - flux/addons-ingress-nginx.yaml
+  - flux/catalog.yaml
