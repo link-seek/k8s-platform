@@ -6,13 +6,11 @@ metadata:
   labels:
     app: traefik-ali
 spec:
-  # 入口单点加固：2 副本 RollingUpdate（hostNetwork 绑 80/443，两副本轮流先起后停）
-  replicas: 2
+  # hostNetwork 绑 80/443，同一节点无法跑第二副本（端口冲突），保持单副本 Recreate。
+  # 入口 HA 的真正解法是两节点各一副本 + DNAT/VIP，另行立项（见 #12）。
+  replicas: 1
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
+    type: Recreate
   selector:
     matchLabels:
       app: traefik-ali
