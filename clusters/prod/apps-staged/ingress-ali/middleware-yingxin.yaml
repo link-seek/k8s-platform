@@ -1,0 +1,10 @@
+# opencode-yingxin ns 的 redirect-https（ns 级，跨 ns 引用不到 xieyucheng 的）。
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: opencode-yingxin
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
