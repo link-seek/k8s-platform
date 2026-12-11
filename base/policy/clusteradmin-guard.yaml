@@ -10,7 +10,7 @@ spec:
       enabled: true
     admission:
       enabled: true
-  validationActions: [Audit]
+  validationActions: [Deny]
   matchConstraints:
     resourceRules:
     - apiGroups: ["rbac.authorization.k8s.io"]
@@ -22,6 +22,8 @@ spec:
       !(object.roleRef.name == "cluster-admin" && 
         object.subjects.all(s, 
           (s.kind == "ServiceAccount" && s.namespace == "kyverno") ||
+          (s.kind == "ServiceAccount" && s.namespace == "flux-system") ||
+          (s.kind == "ServiceAccount" && s.namespace == "longhorn-system") ||
           (s.kind == "Group" && s.name == "system:masters") ||
           (s.kind == "User" && s.name == "admin")
         ))
