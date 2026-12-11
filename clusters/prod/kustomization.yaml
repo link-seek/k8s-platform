@@ -7,3 +7,4 @@ resources:
   - flux/addons-ingress-nginx.yaml
   - flux/catalog.yaml
   - flux/apps-demo.yaml
+  - flux/apps-gpt-go-policy.yaml

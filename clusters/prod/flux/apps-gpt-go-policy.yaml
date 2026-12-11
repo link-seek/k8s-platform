@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-app-gpt-go-policy
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/prod/apps-staged/gpt-go-policy
+  # adoption：#198 第 2 项，prune:false；diff 清零后单独 PR 翻 true。
+  prune: false
+  wait: true
+  timeout: 5m
+  dependsOn:
+    - name: prod-namespaces
+  sourceRef:
+    kind: OCIRepository
+    name: k8s-platform
