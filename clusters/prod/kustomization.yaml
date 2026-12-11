@@ -10,6 +10,7 @@ resources:
   - flux/apps-gpt-go-policy.yaml
   - flux/apps-ingress-ali.yaml
   - flux/apps-omnara.yaml
+  - flux/apps-opencode.yaml
   - flux/addons-kyverno.yaml
   - flux/addons-metrics-server.yaml
   - flux/addons-flannel-mtu.yaml

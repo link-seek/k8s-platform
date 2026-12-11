@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: opencode
+  namespace: opencode-xieyucheng
+spec:
+  clusterIP: 10.107.228.158
+  clusterIPs:
+  - 10.107.228.158
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 4097
+    protocol: TCP
+    targetPort: 4097
+  selector:
+    app: opencode
+  sessionAffinity: None
+  type: ClusterIP

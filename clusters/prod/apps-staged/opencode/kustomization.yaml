@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- namespace-opencode-xieyucheng.yaml
+- deployment-opencode-xieyucheng.yaml
+- service-opencode-xieyucheng.yaml
+- configmap-opencode-xieyucheng.yaml
+- namespace-opencode-yingxin.yaml
+- deployment-opencode-yingxin.yaml
+- service-opencode-yingxin.yaml
+- configmap-opencode-yingxin.yaml
+- namespace-opencode-team.yaml
+- deployment-opencode-team.yaml
+- service-opencode-team.yaml
+- configmap-opencode-team.yaml

@@ -1,0 +1,18 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-app-opencode
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/prod/apps-staged/opencode
+  # adoption：三实例原先命令式/Helm 渲染后静态存在，清单按线上 spec 逐字落盘。
+  prune: false
+  force: true
+  wait: true
+  timeout: 10m
+  dependsOn:
+    - name: prod-namespaces
+  sourceRef:
+    kind: OCIRepository
+    name: k8s-platform
