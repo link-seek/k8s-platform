@@ -1,0 +1,22 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-app-omnara
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/prod/apps-staged/omnara
+  # adoption：#198 第 4 项，prune:false；diff 清零后单独 PR 翻 true。
+  prune: false
+  wait: true
+  timeout: 10m
+  # 仓内 Secret 为 SOPS 密文，子 KS 自己声明解密（不继承根 KS）。
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  dependsOn:
+    - name: prod-namespaces
+  sourceRef:
+    kind: OCIRepository
+    name: k8s-platform

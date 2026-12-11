@@ -1,0 +1,6 @@
+# 与 talos-prod 同一 age 收件人：A 上 sops-age Secret 已持有对应私钥。
+creation_rules:
+  - path_regex: clusters/.*\.enc\.yaml$
+    age: age1jhllwjcch74j4h3p4tuh7exjmfmlk3lxvjhaautqt6rgw5xv0uxs8szp2c
+  - path_regex: .*\.enc\.yaml$
+    age: age1jhllwjcch74j4h3p4tuh7exjmfmlk3lxvjhaautqt6rgw5xv0uxs8szp2c
