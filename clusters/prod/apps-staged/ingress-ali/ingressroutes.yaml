@@ -99,3 +99,37 @@ spec:
     services:
     - name: opencode
       port: 4097
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: erp-ali
+  namespace: erpnext
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - kind: Rule
+    # erp 走阿里云直连（替代 tunnel 回程 9-20s 抖动）；证书用 xieyucheng 通配符（默认）。
+    match: Host(`erp.xieyucheng.top`)
+    services:
+    - name: erpnext
+      port: 8080
+  tls: {}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: erp-ali-web
+  namespace: erpnext
+spec:
+  entryPoints:
+  - web
+  routes:
+  - kind: Rule
+    match: Host(`erp.xieyucheng.top`)
+    middlewares:
+    - name: redirect-https
+    services:
+    - name: erpnext
+      port: 8080
