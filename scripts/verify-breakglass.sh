@@ -53,8 +53,13 @@ echo "== 脱敏抽查（假密钥不回显 + 不 5xx）=="
 FAKE='{"model":"no-such-model","messages":[{"role":"user","content":"HW8de0578e52820007 SK0f68b455a6384c8e"}]}'
 kubectl --kubeconfig "$PEER" -n gateway port-forward deploy/opencode-go-policy 14002:14002 >/tmp/_pf.log 2>&1 &
 PF=$!; sleep 2
-RESP="$(curl -sS --max-time 8 -o /tmp/_red.out -w '%{http_code}' -H 'Content-Type: application/json' \
-  --data "$FAKE" http://127.0.0.1:14002/v1/chat/completions 2>/dev/null)"
+RESP=000
+for _ in 1 2; do
+  RESP="$(curl -sS --max-time 15 -o /tmp/_red.out -w '%{http_code}' -H 'Content-Type: application/json' \
+    --data "$FAKE" http://127.0.0.1:14002/v1/chat/completions 2>/dev/null)"
+  [ "$RESP" != 000 ] && break
+  sleep 2
+done
 kill "$PF" 2>/dev/null; wait "$PF" 2>/dev/null
 case "$RESP" in
   000) bad "脱敏抽查：请求超时" ;;
@@ -133,7 +138,7 @@ fi
 
 echo "== Talos 全节点（admin 现签时）=="
 if [ -f "$ADMIN_TALOS" ]; then
-  MEM="$(talosctl --talosconfig "$ADMIN_TALOS" -n "$CP" get members 2>/dev/null | grep -c Member)"
+  MEM="$(talosctl --talosconfig "$ADMIN_TALOS" -n "$CP" etcd members 2>/dev/null | tail -n +2 | grep -c .)"
   echo "  members=$MEM"
   [ "${MEM:-0}" -ge 3 ] && ok "etcd 成员 ≥3" || bad "etcd 成员数 ${MEM:-0} < 3"
   talosctl --talosconfig "$ADMIN_TALOS" -e "$CP" -n "$CP" health --wait-timeout 2m >/dev/null 2>&1 \
