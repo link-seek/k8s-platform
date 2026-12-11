@@ -4,7 +4,6 @@ kind: Kustomization
 # 真正的资源在各子路径里，避免根对象与工作负载同批 reconcile。
 resources:
   - flux/namespaces.yaml
-  - flux/addons-ingress-nginx.yaml
   - flux/catalog.yaml
   - flux/apps-demo.yaml
   - flux/apps-gpt-go-policy.yaml

@@ -3,4 +3,3 @@ kind: Kustomization
 resources:
   - demo.yaml
   - edge-oci.yaml
-  - ingress-demo.yaml
