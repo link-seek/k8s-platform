@@ -56,7 +56,7 @@ spec:
         !(has(object.spec.hostNetwork) && object.spec.hostNetwork == true) &&
         !(has(object.spec.hostPID) && object.spec.hostPID == true) &&
         !(has(object.spec.hostIPC) && object.spec.hostIPC == true)
-      message: "hostNetwork/hostPID/hostIPC are not allowed in poc-demo"
+      message: "host-network namespaces are not allowed (GitOps)"
 ---
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
@@ -84,7 +84,7 @@ spec:
     - expression: |
         !has(object.spec.volumes) ||
         object.spec.volumes.all(v, !has(v.hostPath))
-      message: "hostPath volumes are not allowed in poc-demo"
+      message: "hostPath volumes are not allowed (GitOps)"
 ---
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
