@@ -1,0 +1,46 @@
+# omnara 数据卷（#174：emptyDir → Longhorn PVC，Pod 重建不再丢库）
+# 单副本应用，RWO 足够；容量按现网使用预留。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: omnara-postgres
+  namespace: omnara
+  labels:
+    app.kubernetes.io/name: omnara
+    app.kubernetes.io/component: postgres
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: omnara-valkey
+  namespace: omnara
+  labels:
+    app.kubernetes.io/name: omnara
+    app.kubernetes.io/component: valkey
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: omnara-rustfs
+  namespace: omnara
+  labels:
+    app.kubernetes.io/name: omnara
+    app.kubernetes.io/component: rustfs
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi

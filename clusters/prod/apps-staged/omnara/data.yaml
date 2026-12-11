@@ -1,4 +1,4 @@
-# valkey（Redis 协议队列）+ rustfs（S3 兼容对象存储），均为单副本 + emptyDir。
+# valkey（Redis 协议队列）+ rustfs（S3 兼容对象存储），单副本 + Longhorn PVC（#174）。
 # rustfs 暴露 clusterIP http://rustfs:9000：POC 开了 ALLOW_INSECURE_DEV_DEFAULTS，
 # 允许集群内 HTTP 端点；生产走 https://omnara-s3.linkseek.net.cn。
 apiVersion: v1
@@ -55,8 +55,8 @@ spec:
             limits: {cpu: 1000m, memory: 2Gi}
       volumes:
         - name: data
-          emptyDir:
-            sizeLimit: 2Gi
+          persistentVolumeClaim:
+            claimName: omnara-valkey
 ---
 apiVersion: v1
 kind: Service
@@ -116,5 +116,5 @@ spec:
             limits: {cpu: 1000m, memory: 2Gi}
       volumes:
         - name: data
-          emptyDir:
-            sizeLimit: 10Gi
+          persistentVolumeClaim:
+            claimName: omnara-rustfs
