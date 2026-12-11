@@ -8,6 +8,8 @@ spec:
   path: ./clusters/prod/addons/ingress-nginx
   # adoption 阶段：先用 prune:false 接管存量对象，diff 清零后再翻 true（单独 PR）。
   prune: false
+  # adoption 期：旧根已拥有部分字段，force 接管；diff 清零后随 prune 一起翻回 false。
+  force: true
   wait: true
   timeout: 10m
   dependsOn:
