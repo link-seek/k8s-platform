@@ -1,0 +1,14 @@
+# 精确例外：infisical 用 :latest（存量镜像，未 pin digest）。
+# 只匹配 infisical ns 内的 infisical-* Pod；后续 pin digest 后可删本例外。
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: infisical-latest
+  namespace: infisical
+spec:
+  policyRefs:
+  - kind: ValidatingPolicy
+    name: disallow-latest-tag
+  matchConditions:
+  - name: infisical-only
+    expression: "object.metadata.name.startsWith('infisical-')"
