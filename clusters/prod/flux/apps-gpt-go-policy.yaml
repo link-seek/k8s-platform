@@ -5,9 +5,9 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./clusters/prod/apps-staged/gpt-go-policy
-  # adoption：#198 第 2 项，prune:false；diff 清零后单独 PR 翻 true。
-  prune: false
+  path: ./clusters/prod/apps-staged/_retired/gpt-go-policy
+  # 退役：空清单 + prune:true，Flux GC 掉旧 Deployment/Service（ns 保留）
+  prune: true
   wait: true
   timeout: 5m
   dependsOn:

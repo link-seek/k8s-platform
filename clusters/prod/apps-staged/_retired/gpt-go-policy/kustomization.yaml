@@ -1,0 +1,5 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# 退役占位：空资源列表。KS 切到此 path 后，Flux prune 会 GC 掉旧 Deployment/Service。
+# 确认对象消失后再删 KS 本体（另开 PR）。
+resources: []
