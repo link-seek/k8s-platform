@@ -4,3 +4,4 @@ resources:
 - ../../../base/policy
 - exceptions/traefik-ali-hostnetwork.yaml
 - exceptions/infisical-latest.yaml
+- exceptions/ingress-ns-hostnetwork.yaml

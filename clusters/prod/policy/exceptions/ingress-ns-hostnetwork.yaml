@@ -1,0 +1,14 @@
+# ingress-ali 的 traefik-ali 是阿里云入口（hostNetwork 绑 EIP），给整个 ingress-ali ns 开 host 命名空间例外。
+# 只匹配 ingress-ali ns 内的 Pod，条件是该 ns 的 Pod（名字不限 traefik-ali- 前缀，存量与新建都需）。
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: ingress-ali-hostnetwork
+  namespace: ingress-ali
+spec:
+  policyRefs:
+  - kind: ValidatingPolicy
+    name: disallow-host-namespaces
+  matchConditions:
+  - name: ingress-ali-ns-only
+    expression: "request.namespace == 'ingress-ali'"
