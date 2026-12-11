@@ -15,6 +15,7 @@ resources:
   - flux/apps-cognee-trial.yaml
   - flux/apps-infisical.yaml
   - flux/apps-gateway-aux.yaml
+  - flux/apps-litellm-prod.yaml
   - flux/addons-kyverno.yaml
   - flux/addons-metrics-server.yaml
   - flux/addons-flannel-mtu.yaml
