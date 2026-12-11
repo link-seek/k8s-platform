@@ -6,3 +6,4 @@ resources:
   - flux/namespaces.yaml
   - flux/addons-ingress-nginx.yaml
   - flux/catalog.yaml
+  - flux/apps-demo.yaml

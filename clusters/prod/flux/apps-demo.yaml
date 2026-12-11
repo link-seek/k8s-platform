@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-app-demo
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./clusters/prod/apps-staged/demo
+  # adoption：#198 第 1 项，先 prune:false 接管，与旧根双跑；diff 清零后单独 PR 翻 true。
+  prune: false
+  wait: true
+  timeout: 5m
+  dependsOn:
+    - name: prod-ingress-nginx
+  sourceRef:
+    kind: OCIRepository
+    name: k8s-platform
