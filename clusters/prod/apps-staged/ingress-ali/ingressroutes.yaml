@@ -41,8 +41,8 @@ spec:
   - websecure
   routes:
   - kind: Rule
-    # #192：litellm.xieyucheng.top 的对外职能转给 opencode-go-policy（14002）
-    match: Host(`litellm.xieyucheng.top`)
+    # #192：litellm.linkseek.net.cn 的对外职能转给 opencode-go-policy（14002）
+    match: Host(`litellm.linkseek.net.cn`)
     services:
     - name: opencode-go-policy
       port: 14002
@@ -58,7 +58,7 @@ spec:
   - web
   routes:
   - kind: Rule
-    match: Host(`litellm.xieyucheng.top`)
+    match: Host(`litellm.linkseek.net.cn`)
     middlewares:
     - name: redirect-https
     services:
