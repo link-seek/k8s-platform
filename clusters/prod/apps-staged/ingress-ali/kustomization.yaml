@@ -10,3 +10,4 @@ resources:
 - certificate-yingxin.yaml
 - middleware-yingxin.yaml
 - middleware-erpnext.yaml
+- omnara-ingress.yaml

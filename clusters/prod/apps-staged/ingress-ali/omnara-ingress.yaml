@@ -1,0 +1,59 @@
+# omnara 入口从 ingress-nginx(NodePort 31724) 收到 traefik-ali（#12 ingress 收敛）。
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: omnara-root
+  namespace: omnara
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - kind: Rule
+    match: Host(`omnara.xieyucheng.top`)
+    services:
+    - name: api
+      port: 8080
+  tls:
+    secretName: omnara-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: omnara-root-web
+  namespace: omnara
+spec:
+  entryPoints:
+  - web
+  routes:
+  - kind: Rule
+    match: Host(`omnara.xieyucheng.top`)
+    middlewares:
+    - name: redirect-https
+    services:
+    - name: api
+      port: 8080
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: omnara
+  namespace: omnara
+spec:
+  dnsNames:
+    - omnara.xieyucheng.top
+  secretName: omnara-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-cloudflare
+  usages:
+  - server auth
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: omnara
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
