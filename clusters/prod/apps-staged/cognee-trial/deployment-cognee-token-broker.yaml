@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: cognee-token-broker
+  name: cognee-token-broker
+  namespace: cognee-trial
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: cognee-token-broker
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-11-27T10:14:57+08:00'
+      labels:
+        app: cognee-token-broker
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - preference:
+              matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - host-192-168-1-76
+            weight: 100
+      containers:
+      - command:
+        - node
+        - /app/token-broker.mjs
+        env:
+        - name: BROKER_PORT
+          value: '8787'
+        - name: COGNEE_BASE_URL
+          value: http://cognee.cognee-trial.svc.cluster.local:8001
+        - name: BROKER_TOKENS
+          valueFrom:
+            secretKeyRef:
+              key: BROKER_TOKENS
+              name: cognee-broker-env
+        - name: COGNEE_USERS
+          valueFrom:
+            secretKeyRef:
+              key: COGNEE_USERS
+              name: cognee-broker-env
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/browserless-chrome-cjk@sha256:d9040011a12b23af21637e21be2b22e6ba144ad4b5f458dbc803a367aca9e92d
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8787
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: broker
+        ports:
+        - containerPort: 8787
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8787
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: 200m
+            memory: 128Mi
+          requests:
+            cpu: 20m
+            memory: 32Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /app/token-broker.mjs
+          name: broker-src
+          readOnly: true
+          subPath: token-broker.mjs
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: swr-pull
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - configMap:
+          defaultMode: 420
+          name: cognee-token-broker
+        name: broker-src

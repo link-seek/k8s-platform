@@ -1,0 +1,91 @@
+apiVersion: v1
+data:
+  token-broker.mjs: "/**\n * Cognee token broker.\n *\n * Maps an OpenCode SSO identity\
+    \ to a Cognee user and returns a short-lived JWT.\n * The OpenCode pods hold only\
+    \ a broker token, never the Cognee passwords.\n *\n * Identity binding (fixes\
+    \ cross-tenant impersonation): when BROKER_TOKENS is set\n * (JSON map identity\
+    \ -> token), the caller's bearer token must equal the entry for\n * the requested\
+    \ identity. Each pod holds only its own identity's token, so a leaked\n * pod\
+    \ token cannot mint another tenant's Cognee JWT. The legacy single BROKER_TOKEN\n\
+    \ * global fallback is deprecated and warns loudly.\n *\n * POST /token  Authorization:\
+    \ Bearer <per-identity token>  {\"identity\":\"xieyucheng\"}\n *   -> {\"token\"\
+    :\"<cognee jwt>\",\"expiresAt\":<ms>}\n *   401 unauthorized | 403 identity_mismatch\
+    \ | 404 unknown_identity | 502 cognee_unavailable\n * GET /health -> {\"status\"\
+    :\"ok\"}\n *\n * Env: BROKER_PORT, BROKER_TOKEN (legacy global), BROKER_TOKENS\
+    \ (JSON map),\n *      COGNEE_BASE_URL, COGNEE_USERS (JSON map).\n */\nimport\
+    \ http from \"node:http\"\nimport { createHash, timingSafeEqual } from \"node:crypto\"\
+    \nimport { pathToFileURL } from \"node:url\"\n\nconst MAX_BODY_BYTES = 8 * 1024\n\
+    \nfunction sha256Hex(s) {\n  return createHash(\"sha256\").update(s, \"utf8\"\
+    ).digest()\n}\n\n/** Constant-time bearer comparison (hash both sides so lengths\
+    \ match). */\nfunction bearerOk(header, expected) {\n  if (typeof header !== \"\
+    string\" || !header.startsWith(\"Bearer \")) return false\n  const a = sha256Hex(header.slice(\"\
+    Bearer \".length))\n  const b = sha256Hex(expected)\n  return a.length === b.length\
+    \ && timingSafeEqual(a, b)\n}\n\nexport function createBroker({ brokerToken, brokerTokens,\
+    \ cogneeBase, users, fetchImpl = fetch }) {\n  if (!cogneeBase) throw new Error(\"\
+    COGNEE_BASE_URL is required\")\n  if (!brokerToken && !brokerTokens) throw new\
+    \ Error(\"BROKER_TOKEN or BROKER_TOKENS is required\")\n  const tokens = brokerTokens\
+    \ && typeof brokerTokens === \"object\" ? brokerTokens : null\n  if (tokens) {\n\
+    \    for (const [identity, t] of Object.entries(tokens)) {\n      if (typeof t\
+    \ !== \"string\" || !t) throw new Error(`BROKER_TOKENS[${identity}] must be a\
+    \ non-empty string`)\n    }\n  } else {\n    console.error(\"[token-broker] WARNING:\
+    \ using legacy global BROKER_TOKEN; set BROKER_TOKENS (per-identity) to prevent\
+    \ cross-tenant minting\")\n  }\n  const base = cogneeBase.replace(/\\/+$/, \"\"\
+    )\n  const cache = new Map()\n\n  const jwtExpiry = (token) => {\n    try {\n\
+    \      const payload = JSON.parse(Buffer.from(token.split(\".\")[1] ?? \"\", \"\
+    base64url\").toString(\"utf8\"))\n      return typeof payload.exp === \"number\"\
+    \ ? payload.exp * 1000 : 0\n    } catch {\n      return 0\n    }\n  }\n\n  /**\
+    \ null = unknown identity; throws = Cognee upstream failure. */\n  async function\
+    \ login(identity) {\n    const creds = users[identity]\n    if (!creds) return\
+    \ null\n    const cached = cache.get(identity)\n    if (cached && Date.now() <\
+    \ cached.expiresAt - 60_000) return cached\n    let res\n    try {\n      res\
+    \ = await fetchImpl(`${base}/api/v1/auth/login`, {\n        method: \"POST\",\n\
+    \        headers: { \"content-type\": \"application/x-www-form-urlencoded\" },\n\
+    \        body: new URLSearchParams({ username: creds.email, password: creds.password,\
+    \ grant_type: \"password\" }),\n        signal: AbortSignal.timeout(20_000),\n\
+    \      })\n    } catch (error) {\n      throw new Error(`cognee login unreachable:\
+    \ ${String(error)}`)\n    }\n    if (!res.ok) throw new Error(`cognee login failed:\
+    \ ${res.status}`)\n    const data = await res.json()\n    if (!data.access_token)\
+    \ throw new Error(\"cognee login returned no access_token\")\n    const entry\
+    \ = { token: data.access_token, expiresAt: jwtExpiry(data.access_token) || Date.now()\
+    \ + 50 * 60_000 }\n    cache.set(identity, entry)\n    return entry\n  }\n\n \
+    \ const server = http.createServer(async (req, res) => {\n    const send = (status,\
+    \ body) => {\n      res.writeHead(status, { \"content-type\": \"application/json\"\
+    , \"cache-control\": \"no-store\" })\n      res.end(JSON.stringify(body))\n  \
+    \  }\n    let pathname = req.url || \"/\"\n    try {\n      pathname = new URL(req.url\
+    \ || \"/\", \"http://x\").pathname\n    } catch {\n      return send(400, { error:\
+    \ \"bad_url\" })\n    }\n    if (req.method === \"GET\" && pathname === \"/health\"\
+    ) {\n      return send(200, { status: \"ok\" })\n    }\n    if (req.method !==\
+    \ \"POST\" || pathname !== \"/token\") return send(404, { error: \"not_found\"\
+    \ })\n    const chunks = []\n    let size = 0\n    for await (const chunk of req)\
+    \ {\n      size += chunk.length\n      if (size <= MAX_BODY_BYTES) chunks.push(chunk)\
+    \ // bounded: drain the rest without storing\n    }\n    if (size > MAX_BODY_BYTES)\
+    \ return send(413, { error: \"body_too_large\" })\n    let body\n    try {\n \
+    \     body = JSON.parse(Buffer.concat(chunks).toString(\"utf8\") || \"{}\")\n\
+    \    } catch {\n      return send(400, { error: \"bad_json\" })\n    }\n    const\
+    \ identity = typeof body.identity === \"string\" ? body.identity.trim() : \"\"\
+    \n    if (!identity) return send(400, { error: \"identity_required\" })\n    const\
+    \ auth = req.headers.authorization ?? \"\"\n    if (tokens) {\n      const expected\
+    \ = tokens[identity]\n      if (!expected) return send(404, { error: \"unknown_identity\"\
+    \ })\n      if (!bearerOk(auth, expected)) return send(401, { error: \"unauthorized\"\
+    \ })\n    } else {\n      if (!bearerOk(auth, brokerToken)) return send(401, {\
+    \ error: \"unauthorized\" })\n    }\n    try {\n      const entry = await login(identity)\n\
+    \      if (!entry) return send(404, { error: \"unknown_identity\" })\n      return\
+    \ send(200, entry)\n    } catch (error) {\n      console.error(`[token-broker]\
+    \ login failed for ${identity}: ${String(error)}`)\n      return send(502, { error:\
+    \ \"cognee_unavailable\" })\n    }\n  })\n\n  return { server, users: Object.keys(users)\
+    \ }\n}\n\nfunction parseMap(raw, name) {\n  if (!raw) return null\n  try {\n \
+    \   const parsed = JSON.parse(raw)\n    if (!parsed || typeof parsed !== \"object\"\
+    \ || Array.isArray(parsed)) throw new Error(\"not an object\")\n    return parsed\n\
+    \  } catch (error) {\n    console.error(`[token-broker] invalid ${name}: ${String(error)}`)\n\
+    \    process.exit(2)\n  }\n}\n\nif (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)\
+    \ {\n  const port = Number(process.env.BROKER_PORT ?? 8787)\n  const users = parseMap(process.env.COGNEE_USERS\
+    \ ?? \"{}\", \"COGNEE_USERS\") ?? {}\n  const brokerTokens = parseMap(process.env.BROKER_TOKENS\
+    \ ?? \"\", \"BROKER_TOKENS\")\n  const broker = createBroker({\n    brokerToken:\
+    \ process.env.BROKER_TOKEN ?? \"\",\n    brokerTokens,\n    cogneeBase: process.env.COGNEE_BASE_URL\
+    \ ?? \"\",\n    users,\n  })\n  broker.server.listen(port, \"0.0.0.0\", () =>\
+    \ {\n    console.log(`token-broker listening on :${port} users=${broker.users.length}\
+    \ bound=${brokerTokens ? \"per-identity\" : \"legacy-global\"}`)\n  })\n}\n"
+kind: ConfigMap
+metadata:
+  name: cognee-token-broker
+  namespace: cognee-trial

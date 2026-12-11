@@ -11,6 +11,8 @@ resources:
   - flux/apps-ingress-ali.yaml
   - flux/apps-omnara.yaml
   - flux/apps-opencode.yaml
+  - flux/apps-erpnext.yaml
+  - flux/apps-cognee-trial.yaml
   - flux/addons-kyverno.yaml
   - flux/addons-metrics-server.yaml
   - flux/addons-flannel-mtu.yaml
