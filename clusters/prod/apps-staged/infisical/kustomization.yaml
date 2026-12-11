@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- namespace.yaml
+- deploy-infisical.yaml
+- deploy-infisical-postgres.yaml
+- deploy-infisical-redis.yaml
+- svc-infisical.yaml
+- svc-infisical-postgres.yaml
+- svc-infisical-redis.yaml

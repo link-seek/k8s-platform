@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infisical-postgres
+  namespace: infisical
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: infisical-postgres
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: infisical-postgres
+    spec:
+      containers:
+      - env:
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        envFrom:
+        - secretRef:
+            name: infisical-env
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/postgres:14-alpine
+        imagePullPolicy: IfNotPresent
+        name: postgres
+        ports:
+        - containerPort: 5432
+          protocol: TCP
+        readinessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - infisical
+          failureThreshold: 3
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 10m
+            memory: 128Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /var/lib/postgresql/data
+          name: pgdata
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: swr-pull
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - mkdir -p /pg && chown -R postgres:postgres /pg && chmod 700 /pg
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/postgres:14-alpine
+        imagePullPolicy: IfNotPresent
+        name: fix-perm
+        resources: {}
+        securityContext:
+          runAsUser: 0
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /pg
+          name: pgdata
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: pgdata
+        persistentVolumeClaim:
+          claimName: infisical-pg
