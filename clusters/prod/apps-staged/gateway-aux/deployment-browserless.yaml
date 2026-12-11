@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: browserless
+  namespace: gateway
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: browserless
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: browserless
+    spec:
+      containers:
+      - env:
+        - name: HOST
+          value: 0.0.0.0
+        - name: EXTERNAL
+          value: http://browserless.gateway.svc.cluster.local:3000
+        - name: CONCURRENT
+          value: '20'
+        - name: QUEUED
+          value: '20'
+        - name: TIMEOUT
+          value: '600000'
+        - name: HEALTH
+          value: 'true'
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/browserless-chrome-cjk@sha256:d9040011a12b23af21637e21be2b22e6ba144ad4b5f458dbc803a367aca9e92d
+        imagePullPolicy: IfNotPresent
+        name: browserless
+        ports:
+        - containerPort: 3000
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 6
+          httpGet:
+            path: /pressure
+            port: 3000
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            memory: 2Gi
+          requests:
+            cpu: 10m
+            memory: 256Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /dev/shm
+          name: dshm
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: swr-pull
+      nodeName: host-192-168-1-76
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - emptyDir:
+          medium: Memory
+          sizeLimit: 1Gi
+        name: dshm
