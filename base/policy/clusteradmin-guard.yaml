@@ -19,12 +19,13 @@ spec:
       resources: ["clusterrolebindings", "rolebindings"]
   validations:
   - expression: |
-      !(object.roleRef.name == "cluster-admin" && 
-        object.subjects.all(s, 
+      object.roleRef.name != "cluster-admin" ||
+      !has(object.subjects) ||
+      object.subjects.all(s,
           (s.kind == "ServiceAccount" && s.namespace == "kyverno") ||
           (s.kind == "ServiceAccount" && s.namespace == "flux-system") ||
           (s.kind == "ServiceAccount" && s.namespace == "longhorn-system") ||
           (s.kind == "Group" && s.name == "system:masters") ||
           (s.kind == "User" && s.name == "admin")
-        ))
+        )
     message: "cluster-admin binding is restricted; use breakglass/Flux identities only"
