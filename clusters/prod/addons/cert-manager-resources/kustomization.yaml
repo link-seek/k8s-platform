@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# cert-manager 是上游 kubectl apply 装的（不在 Git，见 #198）。这里只做资源补丁：
+# 部分对象 + SSA 合并，只接管 resources 字段，不接管其它字段。
+resources:
+- resources.yaml

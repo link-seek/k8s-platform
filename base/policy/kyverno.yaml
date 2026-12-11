@@ -96,7 +96,7 @@ spec:
       enabled: true
     admission:
       enabled: true
-  validationActions: [Audit]
+  validationActions: [Deny]
   matchConstraints:
     resourceRules:
       - apiGroups: [""]

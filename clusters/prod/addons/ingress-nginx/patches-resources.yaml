@@ -1,0 +1,4 @@
+# ingress-nginx 官方清单只给 requests，补 limits（require-resources 要求四项齐全）。
+- op: add
+  path: /spec/template/spec/containers/0/resources/limits
+  value: {cpu: "1", memory: 512Mi}
