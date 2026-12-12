@@ -1,0 +1,117 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: opencode-yingxin
+  namespace: flux-system
+spec:
+  interval: 5m0s
+  chartRef:
+    kind: OCIRepository
+    name: opencode-chart
+    namespace: flux-system
+  targetNamespace: opencode-yingxin
+  storageNamespace: opencode-yingxin
+  install:
+    createNamespace: false
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    namespace: opencode-yingxin
+    image:
+      repository: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools
+      digest: sha256:2c5947b793de2b8adbfa476462c892a2d84f8b3d0077f648c00e794ebe556e7f
+    env:
+    - name: PIPELINE_MANAGED
+      value: 'true'
+    - name: COGNEE_BASE_URL
+      value: http://cognee.cognee-trial.svc.cluster.local:8001
+    - name: COGNEE_BROKER_URL
+      value: http://cognee-token-broker.cognee-trial.svc.cluster.local:8787
+    - name: COGNEE_BROKER_TOKEN
+      secretKey: COGNEE_BROKER_TOKEN
+    # 单人实例：没有 SSO 网关注入 auth.user_id 时，回退到实例主人身份（否则记忆 fail-closed 全禁）
+    - name: COGNEE_DEFAULT_USER
+      value: yingxin
+    - name: COGNEE_ALLOW_DEFAULT_IDENTITY
+      value: "1"
+    - name: COGNEE_IDLE_DEBOUNCE_MS
+      value: "60000"
+    - name: COGNEE_MIN_TRANSCRIPT_CHARS
+      value: "80"
+    - name: COGNEE_DEBUG
+      value: "1"
+    - name: LITELLM_BASE_URL
+      value: http://litellm-gateway.litellm.svc.cluster.local:4000
+    - name: SSH_TARGETS
+      value: mesh-hw-21 mesh-hw-41
+    - name: SMTP_HOST
+      value: smtp.163.com
+    - name: SMTP_PORT
+      value: '465'
+    - name: SMTP_USER
+      value: 122306789@163.com
+    - name: SMTP_FROM
+      value: 122306789@163.com
+    - name: MAIL_DEFAULT_TO
+      value: xieyucheng@outlook.com
+    - name: BROWSER_CDP_URL
+      value: ws://browserless.opencode-team.svc.cluster.local:3000/chromium
+    - name: OPEN_DESIGN_BROWSER_URL
+      value: http://browserless.opencode-team.svc.cluster.local:3000
+    - name: LITELLM_API_KEY
+      secretKey: LITELLM_API_KEY
+    - name: COROUTER_API_KEY
+      secretKey: COROUTER_API_KEY
+    - name: GH_TOKEN
+      secretKey: GH_TOKEN
+    - name: OPENCODE_SERVER_PASSWORD
+      secretKey: OPENCODE_SERVER_PASSWORD
+    - name: V100_SSH_KEY
+      secretKey: V100_SSH_KEY
+    - name: CLOUDFLARE_API_TOKEN
+      secretKey: CLOUDFLARE_API_TOKEN
+    - name: CF_AI_TOKEN
+      secretKey: CF_AI_TOKEN
+    - name: HCLOUD_AK
+      secretKey: HCLOUD_AK
+    - name: HCLOUD_SK
+      secretKey: HCLOUD_SK
+    - name: SMTP_PASS
+      secretKey: SMTP_PASS
+    browserless:
+      replicas: 0
+      image:
+        repository: swr.cn-north-9.myhuaweicloud.com/link-seek/browserless-chrome-cjk
+        digest: sha256:d9040011a12b23af21637e21be2b22e6ba144ad4b5f458dbc803a367aca9e92d
+      concurrent: 10
+      queued: 10
+    tmpdir: false
+    rootHomeSeed: false
+    privilegedSsh: false
+    features:
+      cognee: false
+      obsutil: false
+      hcloud: true
+    gitUser: opencode-prod
+    nodeHostname: ''
+    workHostPath: /var/lib/opencode-yingxin/work
+    dataHostPath: /var/lib/opencode-yingxin/data
+    cogneeMcpRev: ''
+    vpc:
+      enabled: true
+      httpPort: 44099
+      sshPort: 2224
+    ingress:
+      enabled: true
+      name: yingxin-staging-tls
+      hosts:
+      - opencode.yingxin.net.cn
+      annotations:
+        route-comment: staging DNS-01 via IngressRoute (Ingress provider can't store
+          LE certs)
+    rbac:
+      create: false

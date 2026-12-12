@@ -1,0 +1,14 @@
+# Flux source（Gitless）：从 SWR 拉 docker-images OCI 制品（应用清单跟镜像走）。
+# 发布纪律：pin 到不可变 manifest digest，不用 :latest。
+# 升级 = 改下面 digest 的 PR（tag 仅作注释，方便人查）。
+# release: v2026.11.27-f13f6a1
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: docker-images
+  namespace: flux-system
+spec:
+  interval: 5m0s
+  url: oci://swr.cn-north-9.myhuaweicloud.com/link-seek/docker-images-manifests
+  ref:
+    digest: sha256:048b8cda7e86a980511d029ccd1fbb226d7180c293e3ef5335cebc8b52ee064a
