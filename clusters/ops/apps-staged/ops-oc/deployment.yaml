@@ -23,14 +23,14 @@ spec:
             - {name: tools, mountPath: /opt/tools}
         # 配置层：把 ops 手册铺进工作区（项目级 AGENTS.md）
         - name: ops-config
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:715f8d498d4fc081244cf3cb480a5604a97fc43f0aafc1e7c8e89152a795b29c
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
           command: ["sh", "-c", "ln -sf /cfg/AGENTS.md /workspace/AGENTS.md"]
           volumeMounts:
             - {name: ops-cfg, mountPath: /cfg, readOnly: true}
             - {name: workspace, mountPath: /workspace}
       containers:
         - name: ops-oc
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:715f8d498d4fc081244cf3cb480a5604a97fc43f0aafc1e7c8e89152a795b29c
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
           workingDir: /workspace
           args: ["serve", "--port", "4097", "--hostname", "0.0.0.0"]
           env:
