@@ -1,0 +1,31 @@
+# 每日 pg_dump 到 CP 数据盘 hostPath（救生艇标准：备份优先于高可用）。保留 7 天。
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: infisical-pg-backup
+  namespace: infisical
+spec:
+  schedule: "30 3 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: backup
+            image: swr.cn-north-9.myhuaweicloud.com/link-seek/postgres:14-alpine
+            envFrom:
+            - secretRef:
+                name: infisical-env
+            command: ["sh","-c","mkdir -p /backup && pg_dump \"$DB_CONNECTION_URI\" | gzip > /backup/pg-$(date +%F).sql.gz && find /backup -name 'pg-*.sql.gz' -mtime +7 -delete && ls -lh /backup | tail -3"]
+            resources:
+              requests: {cpu: 50m, memory: 128Mi}
+              limits: {cpu: 500m, memory: 512Mi}
+            volumeMounts:
+            - {name: bak, mountPath: /backup}
+          volumes:
+          - name: bak
+            hostPath:
+              path: /var/mnt/data/infisical/backups
+              type: DirectoryOrCreate

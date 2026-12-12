@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: infisical
+  namespace: infisical
+spec:
+  clusterIP: 10.97.194.153
+  clusterIPs:
+  - 10.97.194.153
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - port: 8080
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: infisical
+  sessionAffinity: None
+  type: ClusterIP

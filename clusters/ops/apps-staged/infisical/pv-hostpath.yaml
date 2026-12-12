@@ -1,0 +1,73 @@
+# B 集群无 CSI/StorageClass，用静态 hostPath PV（落 CP-01 数据盘 /var/mnt/data）。
+# 救生艇标准：单机可跑、备份优先。
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: infisical-pg-b
+  labels:
+    app.kubernetes.io/name: infisical
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /var/mnt/data/infisical/pgdata
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values: ["talos-ops-cp-01"]
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: infisical-redis-b
+  labels:
+    app.kubernetes.io/name: infisical
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /var/mnt/data/infisical/redis
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values: ["talos-ops-cp-01"]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: infisical-pg
+  namespace: infisical
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: infisical-pg-b
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: infisical-redis
+  namespace: infisical
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: infisical-redis-b
+  resources:
+    requests:
+      storage: 2Gi

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: infisical-redis
+  namespace: infisical
+spec:
+  clusterIP: 10.104.41.3
+  clusterIPs:
+  - 10.104.41.3
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - port: 6379
+    protocol: TCP
+    targetPort: 6379
+  selector:
+    app: infisical-redis
+  sessionAffinity: None
+  type: ClusterIP
