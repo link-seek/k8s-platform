@@ -197,20 +197,10 @@ spec:
             secretKeyRef:
               key: OCI_CLI_KEY_CONTENT
               name: opencode-xieyucheng-env
-        - name: KUBECONFIG
-          value: /root/.kube/config
-        - name: KUBECONFIG_DATA
-          valueFrom:
-            secretKeyRef:
-              key: kubeconfig
-              name: b-kubeconfig
-        - name: TALOSCONFIG
-          value: /root/.talos/config
-        - name: TALOSCONFIG_DATA
-          valueFrom:
-            secretKeyRef:
-              key: talosconfig
-              name: b-talosconfig
+        - name: PEER_KUBECONFIG
+          value: /root/.kube/ops-config
+        - name: PEER_TALOSCONFIG
+          value: /root/.talos/ops-config
         image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
         imagePullPolicy: IfNotPresent
         livenessProbe:
@@ -318,11 +308,7 @@ spec:
       - command:
         - sh
         - -c
-        - 'set -e; mkdir -p /root/.kube; umask 077; printf %s "$KUBECONFIG_DATA" >
-          /root/.kube/config; awk ''/^[ ]*server: /{print "    server: https://192.168.1.69:6443";
-          next} {print}'' /root/.kube/config > /tmp/k && mv /tmp/k /root/.kube/config;
-          grep -m1 "server:" /root/.kube/config; echo "kubeconfig $(wc -c < /root/.kube/config)
-          bytes"'
+        - 'set -e; mkdir -p /root/.kube; umask 077; printf %s "$KUBECONFIG_DATA" > /root/.kube/ops-config; grep -m1 "server:" /root/.kube/ops-config; echo "kubeconfig $(wc -c < /root/.kube/ops-config) bytes"'
         env:
         - name: KUBECONFIG_DATA
           valueFrom:
@@ -348,11 +334,8 @@ spec:
         - sh
         - -c
         - set -e; mkdir -p /root/.talos; umask 077; printf %s "$TALOSCONFIG_DATA"
-          > /root/.talos/config; awk '{ if ($0 ~ /^[[:space:]]*-[[:space:]]*[0-9.]+[[:space:]]*$/)
-          { match($0, /^[[:space:]]*/); print substr($0,1,RLENGTH) "- 192.168.1.69"
-          } else print }' /root/.talos/config > /tmp/t && mv /tmp/t /root/.talos/config;
-          grep -A1 "endpoints:" /root/.talos/config | tail -1; echo "talosconfig $(wc
-          -c < /root/.talos/config) bytes"
+          > /root/.talos/ops-config; grep -A1 "endpoints:" /root/.talos/ops-config
+          | tail -1; echo "talosconfig $(wc -c < /root/.talos/ops-config) bytes"
         env:
         - name: TALOSCONFIG_DATA
           valueFrom:
@@ -375,6 +358,7 @@ spec:
         - mountPath: /root/.talos
           name: peer-talos
       restartPolicy: Always
+      serviceAccountName: opencode-xieyucheng-agent
       schedulerName: default-scheduler
       securityContext: {}
       terminationGracePeriodSeconds: 30

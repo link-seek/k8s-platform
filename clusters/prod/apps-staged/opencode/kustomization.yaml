@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
 - namespace-opencode-xieyucheng.yaml
 - deployment-opencode-xieyucheng.yaml
+- rbac-opencode-xieyucheng-agent.yaml
 - service-opencode-xieyucheng.yaml
 - configmap-opencode-xieyucheng.yaml
 - namespace-opencode-yingxin.yaml
