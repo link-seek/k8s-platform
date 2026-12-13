@@ -74,7 +74,7 @@ spec:
             limits: {cpu: 200m, memory: 256Mi}
       containers:
         - name: migrate
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-migrations-k8s:0.2.29-k8s.6@sha256:5d25849f1b2cb0454c926d59f51f01e254fd9a55567fa315948e28a483ff0a0c
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-migrations-k8s:0.2.30-k8s.1@sha256:a49d99e701b1c6d286d3ff23a8e3c7b5dfbcc691fe1a0678535319522bc32159
           env:
             - name: POSTGRES_PASSWORD
               valueFrom: {secretKeyRef: {name: omnara-env, key: POSTGRES_PASSWORD}}

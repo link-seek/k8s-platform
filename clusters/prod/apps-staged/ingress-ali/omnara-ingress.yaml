@@ -9,9 +9,14 @@ spec:
   - websecure
   routes:
   - kind: Rule
-    match: Host(`omnara.xieyucheng.top`)
+    match: Host(`omnara.xieyucheng.top`) && (PathPrefix(`/api`) || PathPrefix(`/install`) || PathPrefix(`/healthz`) || PathPrefix(`/readyz`))
     services:
     - name: api
+      port: 8080
+  - kind: Rule
+    match: Host(`omnara.xieyucheng.top`)
+    services:
+    - name: web
       port: 8080
   tls:
     secretName: omnara-tls
