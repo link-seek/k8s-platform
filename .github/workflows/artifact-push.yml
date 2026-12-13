@@ -13,6 +13,18 @@ jobs:
       DEST: swr.cn-north-9.myhuaweicloud.com/link-seek/k8s-platform-manifests
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: refuse stale revisions
+        # workflow_dispatch 可以指定任意 ref；只允许把 main 的最新提交发布成 latest，
+        # 防止旧提交的制品覆盖 alias（2026-12-13 曾因手工 dispatch 旧 sha 导致 prod 卡在旧编目）。
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "::error::refusing to publish stale revision $(git rev-parse --short HEAD); origin/main is $(git rev-parse --short origin/main)"
+            exit 1
+          fi
       - name: install flux
         run: curl -fsSL https://fluxcd.io/install.sh | sudo bash
       - name: login + push
