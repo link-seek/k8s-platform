@@ -1,0 +1,29 @@
+# 应用编目：只写"从哪拉、装哪个 path"。Deployment/Service 在 link-seek/erpnext 仓。
+# 清单真源 link-seek/erpnext（2026-12-13 自 apps-staged 迁出）
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: erpnext
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: oci://swr.cn-north-9.myhuaweicloud.com/link-seek/erpnext-manifests
+  ref:
+    tag: latest
+  secretRef:
+    name: swr-creds
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-app-erpnext
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./deploy
+  prune: true
+  wait: true
+  timeout: 10m
+  sourceRef:
+    kind: OCIRepository
+    name: erpnext

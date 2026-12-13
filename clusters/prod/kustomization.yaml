@@ -9,8 +9,6 @@ resources:
   - flux/apps-ingress-ali.yaml
   - flux/apps-omnara.yaml
   - flux/apps-opencode.yaml
-  - flux/apps-erpnext.yaml
-  - flux/apps-cognee-trial.yaml
   - flux/apps-infisical.yaml
   - flux/apps-gateway-aux.yaml
   - flux/addons-kyverno.yaml
