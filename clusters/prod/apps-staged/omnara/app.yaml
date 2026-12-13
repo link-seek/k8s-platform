@@ -3,7 +3,7 @@
 #   （http、console 邮件），生产用生产 overlay 的值。
 # - 公网入口 omnara.xieyucheng.top（Cloudflare Tunnel）；OMNARA_PUBLIC_URL 必须与之完全一致，
 #   否则 api 的 Host/CSRF 校验和前端绝对 URL 都会指向不可达的 nip.io 地址。
-# - OMNARA_PRIVATE_ENDPOINT_CIDRS 含 Talos API（192.168.1.76:6443），否则 provider 的 SSRF allowlist 拒绝出站。
+# - OMNARA_PRIVATE_ENDPOINT_CIDRS 含本集群（192.168.1.76:6443）与 ops 集群（192.168.1.69:6443），否则 provider 的 SSRF allowlist 拒绝出站。
 #   2026-12-08：hw41 已重装为 Talos CP，k3s（.41:6443/16443）永久失效，引用移除。
 # - api 额外开 OMNARA_KUBERNETES_POOLS_ENABLED=1；worker 负责真正下发机器 Pod（catalog 始终含 kubernetes）。
 # - memory 卷用 emptyDir：api/worker/maintenance 各挂各的（POC 不共享记忆；生产是 NFS RWX）。
@@ -61,7 +61,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: api
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-api-k8s:0.2.30-k8s.1
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-api-k8s:0.2.30-k8s.1@sha256:9d2f7a9c057e9aa0844b3903651e604786402b06aeb27be897394aa8fc37d3fb
           ports:
             - {name: http, containerPort: 8080}
             - {name: admin, containerPort: 8081}
@@ -142,7 +142,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: worker
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-worker-k8s:0.2.30-k8s.1
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-worker-k8s:0.2.30-k8s.1@sha256:5390e4b53a3044bc55333c83a8f09e06eca36f02987279ec713ff7768b00fea0
           env:
             - name: POSTGRES_PASSWORD
               valueFrom: {secretKeyRef: {name: omnara-env, key: POSTGRES_PASSWORD}}
@@ -205,7 +205,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: maintenance
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-maintenance-k8s:0.2.30-k8s.1
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-maintenance-k8s:0.2.30-k8s.1@sha256:5e5e5efc49576ccabef46b1bfbcef8cc799bda9b7dd4d27172dba8ac9a1f9b6c
           env:
             - name: POSTGRES_PASSWORD
               valueFrom: {secretKeyRef: {name: omnara-env, key: POSTGRES_PASSWORD}}
@@ -266,7 +266,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: web
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-web-k8s:0.2.30-k8s.1
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-web-k8s:0.2.30-k8s.1@sha256:76c3cd70c2e4584c4f3ebff1d0f69b2cd82f4fa439e9a14a69ebe730d31f0e30
           ports:
             - {name: http, containerPort: 8080}
           readinessProbe:
