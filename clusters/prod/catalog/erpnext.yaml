@@ -20,7 +20,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./deploy
+  path: ./
   prune: true
   wait: true
   timeout: 10m
