@@ -13,6 +13,15 @@ jobs:
       DEST: swr.cn-north-9.myhuaweicloud.com/link-seek/k8s-platform-manifests
     steps:
       - uses: actions/checkout@v4
+      - name: refuse non-main revisions
+        # 本分支只允许测试自己的制品；shared latest 必须由 main 发布，
+        # 否则 feature 分支的整棵树会覆盖 prod 消费的 alias。
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::artifact-push is main-only (ref=${GITHUB_REF}); do not publish shared latest from a feature branch"
+            exit 1
+          fi
       - name: install flux
         run: curl -fsSL https://fluxcd.io/install.sh | sudo bash
       - name: login + push
