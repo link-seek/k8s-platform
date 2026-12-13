@@ -6,7 +6,6 @@ resources:
   - flux/namespaces.yaml
   - flux/catalog.yaml
   - flux/apps-demo.yaml
-  - flux/apps-gpt-go-policy.yaml
   - flux/apps-ingress-ali.yaml
   - flux/apps-omnara.yaml
   - flux/apps-opencode.yaml
