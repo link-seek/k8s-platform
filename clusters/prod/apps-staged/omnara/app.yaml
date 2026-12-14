@@ -267,7 +267,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: web
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-web-k8s:0.2.30-k8s.3@sha256:9e9ded0e9c39fc68d4a02dbef4d6eb6a35acfe23d87958d740bdbae5655b933c
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-web-k8s:0.2.30-k8s.4@sha256:0fbce9f32cde16212804ca624169ed31cb766b0d6182d83e0b97b985b06ea0a4
           ports:
             - {name: http, containerPort: 8080}
           readinessProbe:
