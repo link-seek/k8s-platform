@@ -17,26 +17,27 @@ spec:
       initContainers:
         # CLI 层：与 chart 同构，把 tools-bin 的 /tools 铺进 emptyDir
         - name: tools
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:a591a828cd03df16e241548d3c2596549d1437bffaa3331c43d672924b05dddd
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:9db45d6d75852603c0eba6c148d7a304813fd515bb135215c4679db595b21038
           command: ["sh", "-c", "cp -a /tools/. /opt/tools/"]
           volumeMounts:
             - {name: tools, mountPath: /opt/tools}
         # 配置层：把 ops 手册铺进工作区（项目级 AGENTS.md）
         - name: ops-config
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
           command: ["sh", "-c", "ln -sf /cfg/AGENTS.md /workspace/AGENTS.md"]
           volumeMounts:
             - {name: ops-cfg, mountPath: /cfg, readOnly: true}
             - {name: workspace, mountPath: /workspace}
       containers:
         - name: ops-oc
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
           workingDir: /workspace
           args: ["serve", "--port", "4097", "--hostname", "0.0.0.0"]
           env:
             - {name: PATH, value: "/opt/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}
             - {name: OPENCODE_SERVER_PASSWORD, valueFrom: {secretKeyRef: {name: ops-oc-env, key: OPENCODE_SERVER_PASSWORD}}}
             - {name: LITELLM_BASE_URL, value: "http://opencode-go-policy.gateway.svc.cluster.local:14002"}
+            - {name: COROUTER_BASE_URL, value: "http://opendesign-go-policy.gateway.svc.cluster.local:14003"}
             - {name: LITELLM_API_KEY, valueFrom: {secretKeyRef: {name: ops-oc-breakglass, key: litellm-api-key}}}
             # OpenDesign Go（corouter provider）密钥：镜像内 opencode.json 引 env:COROUTER_API_KEY
             - {name: COROUTER_API_KEY, valueFrom: {secretKeyRef: {name: ops-oc-env, key: COROUTER_API_KEY}}}
