@@ -106,6 +106,8 @@ spec:
           value: '1'
         - name: LITELLM_BASE_URL
           value: http://opencode-go-policy.gateway.svc.cluster.local:14002
+        - name: COROUTER_BASE_URL
+          value: http://opendesign-go-policy.gateway.svc.cluster.local:14003
         - name: SSH_TARGETS
           value: mesh-hw-21 mesh-hw-41
         - name: SMTP_HOST
@@ -201,7 +203,7 @@ spec:
           value: /root/.kube/ops-config
         - name: PEER_TALOSCONFIG
           value: /root/.talos/ops-config
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -262,7 +264,7 @@ spec:
         - /bin/sh
         - -c
         - cp -a /tools/. /opt/opencode-tools/
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:a591a828cd03df16e241548d3c2596549d1437bffaa3331c43d672924b05dddd
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:9db45d6d75852603c0eba6c148d7a304813fd515bb135215c4679db595b21038
         imagePullPolicy: IfNotPresent
         name: tools
         resources:
@@ -288,7 +290,7 @@ spec:
         - -c
         - mkdir -p /workspace /root/.local/share/opencode && chown root:root /workspace
           /root/.local/share/opencode || true
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
         imagePullPolicy: IfNotPresent
         name: init-dirs
         resources:
@@ -315,7 +317,7 @@ spec:
             secretKeyRef:
               key: kubeconfig
               name: b-kubeconfig
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
         imagePullPolicy: IfNotPresent
         name: kubeconfig
         resources:
@@ -342,7 +344,7 @@ spec:
             secretKeyRef:
               key: talosconfig
               name: b-talosconfig
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:b27ded6529017acef0d55a54a2622d52afed999986dd36a34ec4eebfd21e523c
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
         imagePullPolicy: IfNotPresent
         name: talosconfig
         resources:
