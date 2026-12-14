@@ -3,7 +3,8 @@
 #   （http、console 邮件），生产用生产 overlay 的值。
 # - 公网入口 omnara.xieyucheng.top（Cloudflare Tunnel）；OMNARA_PUBLIC_URL 必须与之完全一致，
 #   否则 api 的 Host/CSRF 校验和前端绝对 URL 都会指向不可达的 nip.io 地址。
-# - OMNARA_PRIVATE_ENDPOINT_CIDRS 含本集群（192.168.1.76:6443）与 ops 集群（192.168.1.69:6443），否则 provider 的 SSRF allowlist 拒绝出站。
+# - OMNARA_PRIVATE_ENDPOINT_CIDRS 含本集群（192.168.1.76:6443）、ops 集群（192.168.1.69:6443）
+#   以及集群内 Service 网段（10.96.0.0/12，测试用集群内模型网关），否则 SSRF allowlist 拒绝出站。
 #   2026-12-08：hw41 已重装为 Talos CP，k3s（.41:6443/16443）永久失效，引用移除。
 # - api 额外开 OMNARA_KUBERNETES_POOLS_ENABLED=1；worker 负责真正下发机器 Pod（catalog 始终含 kubernetes）。
 # - memory 卷用 emptyDir：api/worker/maintenance 各挂各的（POC 不共享记忆；生产是 NFS RWX）。
@@ -61,7 +62,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: api
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-api-k8s:0.2.30-k8s.2@sha256:b884dfadfc49c96f3d1762c3fb6bc4c82330a44a68c1cfdf41606eb86697b4bb
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-api-k8s:0.2.30-k8s.3@sha256:df1c3308b4b15d9e5135e13c7db35d90188c227d9c75cf37529d401b84598701
           ports:
             - {name: http, containerPort: 8080}
             - {name: admin, containerPort: 8081}
@@ -93,7 +94,7 @@ spec:
             - {name: OMNARA_AUTH_SIGNUP_ENABLED, value: "1"}
             - {name: OMNARA_AUTH_PASSWORD_RESET_ENABLED, value: "0"}
             - {name: OMNARA_TRUSTED_PROXY_CIDRS, value: "10.244.0.0/16,10.96.0.0/12"}
-            - {name: OMNARA_PRIVATE_ENDPOINT_CIDRS, value: "192.168.1.76:6443,192.168.1.69:6443,192.168.1.41:16443"}
+            - {name: OMNARA_PRIVATE_ENDPOINT_CIDRS, value: "192.168.1.76:6443,192.168.1.69:6443,192.168.1.41:16443,10.96.0.0/12"}
             - {name: OMNARA_KUBERNETES_POOLS_ENABLED, value: "1"}
             - {name: OMNARA_DOCKER_POOLS_ENABLED, value: "0"}
           volumeMounts:
@@ -142,7 +143,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: worker
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-worker-k8s:0.2.30-k8s.2@sha256:82ad7fe52a8baa720f5e3413d5664a67fd48033efe09eedce2dc2b196d6fa384
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-worker-k8s:0.2.30-k8s.3@sha256:be8cd8d333a23886564bf402bbbc0a5852d2463b9060632f9d18544692bd694e
           env:
             - name: POSTGRES_PASSWORD
               valueFrom: {secretKeyRef: {name: omnara-env, key: POSTGRES_PASSWORD}}
@@ -168,7 +169,7 @@ spec:
             - {name: OMNARA_MEMORY_DIR, value: /var/lib/omnara/memory}
             - {name: OMNARA_DRAIN_TIMEOUT, value: 20s}
             - {name: OMNARA_TRUSTED_PROXY_CIDRS, value: "10.244.0.0/16,10.96.0.0/12"}
-            - {name: OMNARA_PRIVATE_ENDPOINT_CIDRS, value: "192.168.1.76:6443,192.168.1.69:6443,192.168.1.41:16443"}
+            - {name: OMNARA_PRIVATE_ENDPOINT_CIDRS, value: "192.168.1.76:6443,192.168.1.69:6443,192.168.1.41:16443,10.96.0.0/12"}
             - {name: OMNARA_KUBERNETES_POOLS_ENABLED, value: "1"}
           volumeMounts:
             - {name: memory, mountPath: /var/lib/omnara/memory}
@@ -205,7 +206,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: maintenance
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-maintenance-k8s:0.2.30-k8s.2@sha256:32f41f2a82b940e6cca21356be7f54544c0d6056c4f55d86e5d7fae8cc524f33
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-maintenance-k8s:0.2.30-k8s.3@sha256:2092fb802c5ae41ff9b4d4d9537486a99f68b60e97c7cce6f5300d8ae07f8852
           env:
             - name: POSTGRES_PASSWORD
               valueFrom: {secretKeyRef: {name: omnara-env, key: POSTGRES_PASSWORD}}
@@ -230,7 +231,7 @@ spec:
             - {name: OMNARA_BLOB_S3_USE_PATH_STYLE, value: "1"}
             - {name: OMNARA_MEMORY_DIR, value: /var/lib/omnara/memory}
             - {name: OMNARA_TRUSTED_PROXY_CIDRS, value: "10.244.0.0/16,10.96.0.0/12"}
-            - {name: OMNARA_PRIVATE_ENDPOINT_CIDRS, value: "192.168.1.76:6443,192.168.1.69:6443,192.168.1.41:16443"}
+            - {name: OMNARA_PRIVATE_ENDPOINT_CIDRS, value: "192.168.1.76:6443,192.168.1.69:6443,192.168.1.41:16443,10.96.0.0/12"}
           volumeMounts:
             - {name: memory, mountPath: /var/lib/omnara/memory}
           resources:
@@ -266,7 +267,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: web
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-web-k8s:0.2.30-k8s.2@sha256:2418ab62be9675bd0a5c3c75a7653966e047282d84c45ee474dcff56829c91e4
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-web-k8s:0.2.30-k8s.3@sha256:9e9ded0e9c39fc68d4a02dbef4d6eb6a35acfe23d87958d740bdbae5655b933c
           ports:
             - {name: http, containerPort: 8080}
           readinessProbe:
