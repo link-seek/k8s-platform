@@ -1,0 +1,47 @@
+# Kubernetes provider machine-pool identity for the in-cluster test pool.
+# The provider runs outside the machine's target cluster in production; this
+# in-cluster pool is only for the upstream "self cluster" acceptance case.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omnara-machines
+  namespace: omnara
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: omnara-machines
+  namespace: omnara
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: [get, list, create, delete]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: [get, create, update, delete]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: omnara-machines
+  namespace: omnara
+subjects:
+  - kind: ServiceAccount
+    name: omnara-machines
+    namespace: omnara
+roleRef:
+  kind: Role
+  name: omnara-machines
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: omnara-machines-token
+  namespace: omnara
+  annotations:
+    kubernetes.io/service-account.name: omnara-machines
+type: kubernetes.io/service-account-token
