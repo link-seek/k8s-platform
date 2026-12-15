@@ -62,7 +62,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: api
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-api-k8s:0.2.30-k8s.3@sha256:df1c3308b4b15d9e5135e13c7db35d90188c227d9c75cf37529d401b84598701
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-api-k8s:0.2.30-k8s.5@sha256:f8c8d31032eebe52931236ad8bfd51d919b18739c538d9dfa5a0f9369f1aed21
           ports:
             - {name: http, containerPort: 8080}
             - {name: admin, containerPort: 8081}
@@ -143,7 +143,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: worker
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-worker-k8s:0.2.30-k8s.3@sha256:be8cd8d333a23886564bf402bbbc0a5852d2463b9060632f9d18544692bd694e
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-worker-k8s:0.2.30-k8s.5@sha256:9095fbc930fe837af4cfe464fb6d8f1b2b75803aa3a5d7f2744ef62750a6c557
           env:
             - name: POSTGRES_PASSWORD
               valueFrom: {secretKeyRef: {name: omnara-env, key: POSTGRES_PASSWORD}}
@@ -206,7 +206,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: maintenance
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-maintenance-k8s:0.2.30-k8s.3@sha256:2092fb802c5ae41ff9b4d4d9537486a99f68b60e97c7cce6f5300d8ae07f8852
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-maintenance-k8s:0.2.30-k8s.5@sha256:8197ac3eb148815e0e4cd6363a1a870cc5d9e9fed25daf88bae3fce2c5c60ca8
           env:
             - name: POSTGRES_PASSWORD
               valueFrom: {secretKeyRef: {name: omnara-env, key: POSTGRES_PASSWORD}}
@@ -267,7 +267,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: web
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-web-k8s:0.2.30-k8s.4@sha256:0fbce9f32cde16212804ca624169ed31cb766b0d6182d83e0b97b985b06ea0a4
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/omnara-web-k8s:0.2.30-k8s.5@sha256:90071224a261ec09a8411b3e84e15b8efde29e4f668253a100812a3624f10a58
           ports:
             - {name: http, containerPort: 8080}
           readinessProbe:
