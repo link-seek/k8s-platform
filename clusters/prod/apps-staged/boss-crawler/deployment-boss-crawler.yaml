@@ -17,7 +17,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: crawler
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/boss-crawler@sha256:223dbf320b1286c2650efbc46c10b72862d0412228543c0c58db340ea74275aa
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/boss-crawler@sha256:257b88a8ff32209498b8d5746e81b72093582dad3caf0696a722f48fed8fb6f2
           imagePullPolicy: IfNotPresent
           env:
             - name: OWNER
