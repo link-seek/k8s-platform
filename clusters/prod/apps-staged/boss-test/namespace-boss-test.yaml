@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: boss-test
+  labels:
+    app.kubernetes.io/part-of: boss-test
+    pod-security.kubernetes.io/enforce: baseline

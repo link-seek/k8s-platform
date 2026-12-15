@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: boss-test
+  namespace: boss-test
+spec:
+  selector:
+    app: boss-test
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
