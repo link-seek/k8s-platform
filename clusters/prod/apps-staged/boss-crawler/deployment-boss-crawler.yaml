@@ -1,1 +1,44 @@
-@/tmp/bcm/deployment-boss-crawler.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boss-crawler
+  namespace: boss-crawler
+spec:
+  replicas: 1                  # 单账号：永远单副本
+  strategy:
+    type: Recreate             # 避免两个进程抢 profile 目录
+  selector:
+    matchLabels: {app: boss-crawler}
+  template:
+    metadata:
+      labels: {app: boss-crawler}
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64   # talos-dxp-hrb/edk-lpt/nh6-3nd 是 arm64，别落上去
+      containers:
+        - name: crawler
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/boss-crawler@sha256:d296bb76ebd04e9cfbf813c766bcdeabfd5e52b4476c85c5898c5061d7c41eda
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: boss-crawler-env      # MCP_TOKEN / CLOAK or CAMOUFOX 配置
+          env:
+            - name: OWNER
+              value: opencode-yingxin
+            - name: DATA_DIR
+              value: /data
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "2", memory: 3Gi}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: boss-crawler-data
