@@ -13,6 +13,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: 拦截占位符清单（^@...）
+        run: |
+          set -euo pipefail
+          if grep -rIlE '^@' clusters/; then
+            echo "FAIL: 上面这些 YAML 是占位符（@文件/临时路径），不是真清单"; exit 1
+          fi
+          echo "placeholder guard: ok"
       - name: kustomize build（ops / prod）
         run: |
           set -euo pipefail
@@ -21,6 +28,12 @@ jobs:
               kubectl kustomize "$d" >/dev/null
               echo "kustomize $d: ok"
             fi
+          done
+          # 子路径（Flux 各自 build）也要过，否则根 build 绿但集群 reconcile 会炸
+          for d in clusters/*/apps-staged/*/; do
+            [ -f "$d/kustomization.yaml" ] || continue
+            kubectl kustomize "$d" >/dev/null
+            echo "kustomize $d: ok"
           done
       - name: kyverno policy smoke
         run: |
