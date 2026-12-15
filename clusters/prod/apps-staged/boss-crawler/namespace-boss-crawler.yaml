@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: boss-crawler
+  labels:
+    app.kubernetes.io/part-of: boss-crawler
+    pod-security.kubernetes.io/enforce: baseline

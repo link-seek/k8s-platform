@@ -6,3 +6,4 @@ resources:
   - configmap-opencode-team.yaml
   - configmap-opencode-xieyucheng.yaml
   - configmap-opencode-yingxin.yaml
+  - configmap-opencode-boss-mcp.yaml
