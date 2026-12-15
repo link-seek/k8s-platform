@@ -1,0 +1,12 @@
+# Flux postBuild 替换源（namespace 必须是 flux-system，与 Kustomization 同 ns）。
+# 用法：manifest 里写 ${MAIL_DEFAULT_TO}，由 prod-app-opencode 的 postBuild.substituteFrom 注入。
+# 改默认收件人只改这里一处（不再改三份 Deployment）。值不进镜像、不进代码。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opencode-mail-vars
+  namespace: flux-system
+  labels:
+    app.kubernetes.io/part-of: opencode
+data:
+  MAIL_DEFAULT_TO: "122306789@qq.com"

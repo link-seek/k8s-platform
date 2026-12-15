@@ -13,6 +13,12 @@ spec:
   timeout: 10m
   dependsOn:
     - name: prod-namespaces
+    - name: prod-app-opencode-config
+  # 值来自 prod-namespaces 建在 flux-system 的 ConfigMap；改默认收件人只改那一处
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: opencode-mail-vars
   sourceRef:
     kind: OCIRepository
     name: k8s-platform
