@@ -10,7 +10,7 @@
 | `litellm` | ns `litellm` / Deployment `litellm` | `gateway/litellm-prod`（镜像 `litellm-gateway@29d2b79`） | 不是同一个对象。按 #192 退役 litellm；不迁入 |
 | `erpnext` | PVC `local-path` / `ReadWriteOnce` | PVC `longhorn` / `ReadWriteMany` | 已漂移。**按线上 spec 重新生成** 19 个对象迁入 |
 | `omnara` | 镜像 `v0.2.27`（ns `omnara`） | 线上是 `0.2.29-k8s.6` POC 变体（talos-prod `apps/omnara`） | 旧生产 overlay，不是线上真源。不进 apps-staged，随 POC 清单收敛后归档 |
-| `cognee-trial` | PVC `nfs-omnara` | PVC `lh-r-cog-data` | PVC 已漂移；Deployment/Service/ConfigMap 与线上一致，**按线上 spec 重新生成**迁入，PVC 不纳入（沿用既有卷） |
+| `cognee-trial` | PVC `nfs-omnara` | PVC `lh-r-cog-data` | PVC 已漂移；Deployment/Service/ConfigMap 与线上一致，**按线上 spec 重新生成**迁入。**2026-12-15 后续**：cognee 已迁独立仓 `link-seek/cognee`（`deploy/`），PVC 为 `cognee-data-v2`（longhorn RWX），旧名 `lh-r-cog-data`/`nfs-omnara` 已不存在；本行仅作历史记录 |
 
 ## 处理原则
 
