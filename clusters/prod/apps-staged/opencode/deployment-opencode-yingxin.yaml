@@ -167,6 +167,7 @@ spec:
             secretKeyRef:
               key: BOSS_MCP_TOKEN
               name: opencode-yingxin-env
+              optional: true
         image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
         imagePullPolicy: IfNotPresent
         livenessProbe:
