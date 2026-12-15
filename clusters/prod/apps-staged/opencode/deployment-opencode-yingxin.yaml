@@ -105,7 +105,7 @@ spec:
         - name: SMTP_FROM
           value: 122306789@163.com
         - name: MAIL_DEFAULT_TO
-          value: 122306789@qq.com
+          value: "${MAIL_DEFAULT_TO}"
         - name: BROWSER_CDP_URL
           value: ws://browserless.gateway.svc.cluster.local:3000/chromium
         - name: OPEN_DESIGN_BROWSER_URL
