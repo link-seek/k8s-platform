@@ -160,6 +160,14 @@ spec:
             secretKeyRef:
               key: SMTP_PASS
               name: opencode-yingxin-env
+        - name: BOSS_MCP_URL
+          value: http://boss-crawler.boss-crawler.svc.cluster.local:8080/mcp
+        - name: BOSS_MCP_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: BOSS_MCP_TOKEN
+              name: opencode-yingxin-env
+              optional: true
         image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
         imagePullPolicy: IfNotPresent
         livenessProbe:
@@ -200,6 +208,8 @@ spec:
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File
         volumeMounts:
+        - mountPath: /workspace/.opencode
+          name: boss-mcp
         - mountPath: /workspace
           name: prod-work
         - mountPath: /root/.local/share/opencode
@@ -240,6 +250,12 @@ spec:
       securityContext: {}
       terminationGracePeriodSeconds: 30
       volumes:
+      - name: boss-mcp
+        configMap:
+          name: opencode-boss-mcp
+          items:
+          - key: opencode.json
+            path: opencode.json
       - name: prod-work
         persistentVolumeClaim:
           claimName: opencode-work
