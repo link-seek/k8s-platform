@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opencode-boss-mcp
+  namespace: opencode-yingxin
+  labels:
+    app.kubernetes.io/part-of: opencode
+data:
+  opencode.json: |
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "mcp": {
+        "servers": {
+          "boss": {
+            "type": "remote",
+            "url": "http://boss-crawler.boss-crawler.svc.cluster.local:8080/mcp",
+            "oauth": false,
+            "timeout": { "startup": 30000, "catalog": 60000, "execution": 600000 }
+          }
+        }
+      }
+    }
