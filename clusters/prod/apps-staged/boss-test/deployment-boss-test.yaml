@@ -17,7 +17,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: boss-test
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/boss-test@sha256:f19a6e500f18e18a698fcebc8ee31b2bd0903d46b8b1173564865d8648742b1c
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/boss-test@sha256:45e4a110792714b85c5e4ed841623e1c597a4f14d47863f98d16a84492e407a3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
