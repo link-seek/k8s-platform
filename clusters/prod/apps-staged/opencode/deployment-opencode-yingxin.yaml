@@ -160,6 +160,13 @@ spec:
             secretKeyRef:
               key: SMTP_PASS
               name: opencode-yingxin-env
+        - name: BOSS_MCP_URL
+          value: http://boss-crawler.boss-crawler.svc.cluster.local:8080/mcp
+        - name: BOSS_MCP_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: BOSS_MCP_TOKEN
+              name: opencode-yingxin-env
         image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
         imagePullPolicy: IfNotPresent
         livenessProbe:
