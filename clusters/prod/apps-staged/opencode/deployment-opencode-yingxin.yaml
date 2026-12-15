@@ -200,8 +200,6 @@ spec:
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File
         volumeMounts:
-        - mountPath: /workspace/.opencode
-          name: boss-mcp
         - mountPath: /workspace
           name: prod-work
         - mountPath: /root/.local/share/opencode
@@ -242,9 +240,6 @@ spec:
       securityContext: {}
       terminationGracePeriodSeconds: 30
       volumes:
-      - name: boss-mcp
-        configMap:
-          name: opencode-boss-mcp
       - name: prod-work
         persistentVolumeClaim:
           claimName: opencode-work
