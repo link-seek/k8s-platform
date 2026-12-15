@@ -207,9 +207,8 @@ spec:
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File
         volumeMounts:
-        - mountPath: /workspace/opencode.json
+        - mountPath: /workspace/.opencode
           name: boss-mcp
-          subPath: opencode.json
         - mountPath: /workspace
           name: prod-work
         - mountPath: /root/.local/share/opencode
