@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# 只放 entrypoint 等含 shell 变量的 ConfigMap：不走 Flux postBuild 替换，
+# 避免 ${VAR} 被当成 Flux 变量清空（变量替换对整条 Kustomization 生效）。
+resources:
+  - configmap-opencode-team.yaml
+  - configmap-opencode-xieyucheng.yaml
+  - configmap-opencode-yingxin.yaml

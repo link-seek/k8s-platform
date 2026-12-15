@@ -8,6 +8,7 @@ resources:
   - flux/apps-demo.yaml
   - flux/apps-ingress-ali.yaml
   - flux/apps-omnara.yaml
+  - flux/apps-opencode-config.yaml
   - flux/apps-opencode.yaml
   - flux/apps-infisical.yaml
   - flux/apps-gateway-aux.yaml
