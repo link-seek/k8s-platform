@@ -11,7 +11,3 @@ resources:
 - namespace-opencode-team.yaml
 - deployment-opencode-team.yaml
 - service-opencode-team.yaml
-- deployment-opencode-boss-test.yaml
-- service-opencode-boss-test.yaml
-- ingressroute-opencode-boss-test.yaml
-- configmap-opencode-boss-test-skill.yaml
