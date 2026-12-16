@@ -1,0 +1,20 @@
+# Flux Kustomization: 聊天↔agent 中继（chat-relay），落在已有的 omnara 命名空间。
+# 清单来自应用仓的 OCI 制品（chat-relay-manifests，path ./deploy），镜像已按 digest 钉死。
+# 运行时 Secret `chat-relay-env` 不在本仓也不在应用仓；需在 omnara ns 预置。
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-app-chat-relay
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./deploy
+  prune: true
+  wait: true
+  timeout: 5m
+  targetNamespace: omnara
+  dependsOn:
+    - name: prod-namespaces
+  sourceRef:
+    kind: OCIRepository
+    name: chat-relay-manifests

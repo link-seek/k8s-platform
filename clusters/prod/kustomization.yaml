@@ -8,6 +8,8 @@ resources:
   - flux/apps-demo.yaml
   - flux/apps-ingress-ali.yaml
   - flux/apps-omnara.yaml
+  - flux/oci-chat-relay.yaml
+  - flux/apps-chat-relay.yaml
   - flux/apps-opencode-config.yaml
   - flux/apps-opencode.yaml
   - flux/apps-infisical.yaml
