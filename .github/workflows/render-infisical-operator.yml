@@ -47,7 +47,7 @@ jobs:
           helm repo add infisical-helm-charts 'https://dl.cloudsmith.io/public/infisical/helm-charts/helm/charts/'
           helm repo update >/dev/null
           helm template infisical-operator infisical-helm-charts/secrets-operator \
-            --version "$CV" --namespace infisical-operator \
+            --include-crds --version "$CV" --namespace infisical-operator \
             --set installCRDs=true \
             --set scopedRBAC=false \
             --set namespaceIsolation=true \
@@ -58,7 +58,7 @@ jobs:
             > /tmp/operator.yaml
           echo "lines=$(wc -l < /tmp/operator.yaml)"
           grep -n 'image:' /tmp/operator.yaml | head -3
-          grep -c 'kind: CustomResourceDefinition' /tmp/operator.yaml
+          echo "crds=$(grep -c 'kind: CustomResourceDefinition' /tmp/operator.yaml || true)"
       - name: commit to branch
         env:
           BR: ${{ inputs.branch }}
