@@ -28,7 +28,7 @@ spec:
         - name: QUEUED
           value: '20'
         - name: TIMEOUT
-          value: '600000'
+          value: '86400000'
         - name: HEALTH
           value: 'true'
         image: swr.cn-north-9.myhuaweicloud.com/link-seek/browserless-chrome-cjk@sha256:d9040011a12b23af21637e21be2b22e6ba144ad4b5f458dbc803a367aca9e92d
