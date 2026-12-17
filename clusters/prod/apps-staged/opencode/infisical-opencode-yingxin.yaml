@@ -1,0 +1,48 @@
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalConnection
+metadata:
+  name: infisical
+  namespace: opencode-yingxin
+spec:
+  address: http://infisical.infisical.svc.cluster.local:8080
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalAuth
+metadata:
+  name: reader
+  namespace: opencode-yingxin
+spec:
+  infisicalConnectionRef:
+    name: infisical
+    namespace: opencode-yingxin
+  method: universal
+  universal:
+    clientIdRef:
+      name: opencode-yingxin-ua
+      namespace: opencode-yingxin
+      key: clientId
+    clientSecretRef:
+      name: opencode-yingxin-ua
+      namespace: opencode-yingxin
+      key: clientSecret
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalStaticSecret
+metadata:
+  name: opencode-yingxin-env
+  namespace: opencode-yingxin
+spec:
+  infisicalAuthRef:
+    name: reader
+    namespace: opencode-yingxin
+  syncOptions:
+    refreshInterval: 30s
+  sources:
+    - projectSlug: platform-opencode-yingxin
+      environmentSlug: prod
+      secretPath: /
+  targets:
+    - name: opencode-yingxin-env
+      namespace: opencode-yingxin
+      kind: Secret
+      creationPolicy: Orphan

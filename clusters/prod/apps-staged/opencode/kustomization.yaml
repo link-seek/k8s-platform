@@ -12,3 +12,4 @@ resources:
 - deployment-opencode-team.yaml
 - rbac-opencode-team-agent.yaml
 - service-opencode-team.yaml
+- infisical-opencode-yingxin.yaml
