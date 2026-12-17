@@ -6,6 +6,8 @@ metadata:
   labels:
     app: opencode-boss-test
     app.kubernetes.io/part-of: opencode
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
 spec:
   replicas: 1
   strategy:
@@ -39,6 +41,8 @@ spec:
             - name: OPENCODE_SERVER_PASSWORD
               valueFrom: {secretKeyRef: {name: opencode-boss-test-env, key: OPENCODE_SERVER_PASSWORD}}
             - {name: OPENCODE_SSH_ENABLE, value: "false"}
+            - name: ACCEPTANCE_PROBE
+              valueFrom: {secretKeyRef: {name: opencode-boss-test-infisical, key: ACCEPTANCE_PROBE}}
           ports:
             - {containerPort: 4097, name: http, protocol: TCP}
           resources:
