@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   labels:
     app: opencode
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
     app.kubernetes.io/instance: opencode-yingxin-opencode-yingxin
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: opencode
