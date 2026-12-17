@@ -62,6 +62,8 @@ jobs:
       - name: commit to branch
         env:
           BR: ${{ inputs.branch }}
+          CV: ${{ inputs.chart_version }}
+          TAG: ${{ inputs.image_tag }}
         run: |
           set -euo pipefail
           mkdir -p clusters/prod/apps-staged/infisical-operator
