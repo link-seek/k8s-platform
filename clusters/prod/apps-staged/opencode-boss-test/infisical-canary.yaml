@@ -1,0 +1,48 @@
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalConnection
+metadata:
+  name: infisical
+  namespace: opencode-boss-test
+spec:
+  address: http://infisical.infisical.svc.cluster.local:8080
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalAuth
+metadata:
+  name: reader
+  namespace: opencode-boss-test
+spec:
+  infisicalConnectionRef:
+    name: infisical
+    namespace: opencode-boss-test
+  method: universal
+  universal:
+    clientIdRef:
+      name: opencode-boss-test-ua
+      namespace: opencode-boss-test
+      key: clientId
+    clientSecretRef:
+      name: opencode-boss-test-ua
+      namespace: opencode-boss-test
+      key: clientSecret
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalStaticSecret
+metadata:
+  name: opencode-boss-test-infisical
+  namespace: opencode-boss-test
+spec:
+  infisicalAuthRef:
+    name: reader
+    namespace: opencode-boss-test
+  syncOptions:
+    refreshInterval: 30s
+  sources:
+    - projectSlug: platform-opencode-boss-test
+      environmentSlug: prod
+      secretPath: /
+  targets:
+    - name: opencode-boss-test-infisical
+      namespace: opencode-boss-test
+      kind: Secret
+      creationPolicy: Orphan
