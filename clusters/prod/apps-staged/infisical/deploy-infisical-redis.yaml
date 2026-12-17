@@ -24,7 +24,7 @@ spec:
         - 'yes'
         - --maxmemory-policy
         - noeviction
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/redis:7-alpine
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/redis@sha256:e4ee3e03ce8f75471f40937a7c6b2b0e500390b6812fcdf5cb32c01295ded446
         imagePullPolicy: IfNotPresent
         name: redis
         ports:
@@ -60,7 +60,7 @@ spec:
         - sh
         - -c
         - mkdir -p /data && chown -R 999:999 /data
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/redis:7-alpine
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/redis@sha256:e4ee3e03ce8f75471f40937a7c6b2b0e500390b6812fcdf5cb32c01295ded446
         imagePullPolicy: IfNotPresent
         name: fix-perm
         resources:

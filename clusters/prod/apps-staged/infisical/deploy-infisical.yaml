@@ -26,7 +26,7 @@ spec:
         envFrom:
         - secretRef:
             name: infisical-env
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/infisical:latest
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/infisical@sha256:9f764645381e531586e6a1a1d70baa11957c788ac14ad677e5410d782ac8d204
         imagePullPolicy: Always
         name: infisical
         ports:
