@@ -4,6 +4,12 @@ metadata:
   name: opencode-boss-test-skill
   namespace: opencode-boss-test
 data:
+  opencode.json: |
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "model": "opencode-go/muse-ember-1.1",
+      "small_model": "opencode-go/muse-ember-1.1"
+    }
   SKILL.md: |
     ---
     name: boss-login
@@ -12,16 +18,14 @@ data:
 
     # BOSS直聘 扫码登录（官方 Camoucat）
 
-    环境里已预装官方 `camoucat`（Python venv：`/opt/camoucat-venv/bin/python`，
-    浏览器已通过 `camoucat fetch` 下载）。不需要 MCP，直接用 bash 跑 Python。
+    环境已预装官方 `camoucat`（Python venv：`/opt/camoucat-venv/bin/python`，浏览器已 `camoucat fetch`）。
+    不需要 MCP，直接用 bash 跑 Python。
 
-    ## 步骤
-
-    1. 把下面脚本写到 `/tmp/boss_qr.py` 再运行：
+    ## 脚本
 
     ```python
     # /tmp/boss_qr.py
-    import base64
+    import base64, time
     from camoucat.sync_api import Camoucat
 
     ROLE = "geek"   # "geek"=求职端（默认「我要找工作」）；"recruiter"=招聘端（先点「我要招聘」）
@@ -36,55 +40,58 @@ data:
         if ROLE == "recruiter":
             page.get_by_text("我要招聘", exact=False).first.click()
             page.wait_for_timeout(500)
-        # 默认是「验证码登录/注册」tab，必须点「APP扫码登录」才会出二维码
         page.locator("text=APP扫码登录").first.click()
-        # 等二维码真正加载：img.complete 且 naturalWidth >= 80
-        for _ in range(30):
+
+        shot = None
+        for _ in range(45):
             page.wait_for_timeout(1000)
-            ok = page.evaluate("""() => {
-                const e = document.querySelector('.qr-img-box img');
-                return !!(e && e.complete && e.naturalWidth >= 80);
-            }""")
-            if ok:
+            # 过期蒙层出现时点「点击刷新」，不要截它
+            if page.get_by_text("请重新刷新二维码", exact=False).count():
+                try:
+                    page.get_by_text("点击刷新", exact=False).first.click(timeout=3000)
+                except Exception:
+                    pass
+                continue
+            el = page.query_selector(".qr-img-box img")
+            if not el:
+                continue
+            try:
+                shot = el.screenshot()          # 元素截图走合成器，绕开 canvas farbling
+            except Exception:
+                continue
+            # 占位条纹 ~1.5KB；真二维码 ~4KB+（200×200）
+            if len(shot) > 2500:
+                open("/workspace/boss_qr.png", "wb").write(shot)
+                print("saved /workspace/boss_qr.png", len(shot))
                 break
-        page.wait_for_timeout(1500)
-        # 用 canvas 读 img 原始像素（排除页面 CSS 条纹占位/过期蒙层）
-        data = page.evaluate("""() => {
-            const el = document.querySelector('.qr-img-box img');
-            if (!el) return null;
-            const c = document.createElement('canvas');
-            c.width = el.naturalWidth; c.height = el.naturalHeight;
-            c.getContext('2d').drawImage(el, 0, 0);
-            return c.toDataURL('image/png');
-        }""")
         if not data:
-            raise SystemExit("QR image not found")
-        open("/workspace/boss_qr.png", "wb").write(base64.b64decode(data.split(",", 1)[1]))
-        print("saved /workspace/boss_qr.png", len(data))
+                continue
+            raw = base64.b64decode(data.split(",", 1)[1])
+            # 刚切 tab 时的占位条纹图 ~1.5KB；真二维码 ~4KB+。等到像素级真码再返回。
+            if len(raw) > 2500:
+                open("/workspace/boss_qr.png", "wb").write(raw)
+                print("saved /workspace/boss_qr.png", len(raw))
+                break
+        if not shot:
+            raise SystemExit("QR not loaded")
     ```
 
     ```bash
     /opt/camoucat-venv/bin/python /tmp/boss_qr.py
-    ```
-
-    2. 在对话里展示二维码：
-
-    ```bash
     base64 -w0 /workspace/boss_qr.png > /workspace/boss_qr.b64
     ```
 
-    然后回复里输出 Markdown 图片（OpenCode web 的 CSP 允许 `data:`）：
+    然后回复里输出：
 
     ```
     ![BOSS直聘登录二维码](data:image/png;base64,<boss_qr.b64 内容>)
     ```
 
-    ## 注意（踩过的坑）
+    ## 注意
 
-    - 刚切到扫码 tab 后，二维码区域先是**灰紫色竖条纹占位图**；要等 `.qr-img-box img` 的
-      `complete && naturalWidth>=80`，再用 canvas `toDataURL` 取像素，才是能扫的二维码。
-    - 页面闲置约 1 分钟会变成「请重新刷新二维码」蒙层 → 截完立刻发到对话里；用户扫不了/过期就重跑脚本生成新码。
-    - 招聘端必须先点「我要招聘」再点「APP扫码登录」；扫码用的 BOSS直聘 APP 账号身份要和 tab 一致。
-    - `headless=True` 是官方 quickstart 默认；如果要 `headless=False`，需要 Xvfb + `DISPLAY=:99`（镜像里已装 Xvfb）。
-    - 登录态放 `/workspace/boss-profile`（别放 /tmp，容器重启会丢）。
-    - 出现验证码/风控就停，不自动解；单账号别并发。
+    - 默认 tab 是「验证码登录/注册」，必须先点「APP扫码登录」。
+    - 刚切过去是**灰紫竖条纹占位图**（约 1.5KB PNG），不是二维码；要循环等到 **元素截图** PNG > 2500 字节才算真码。
+    - 不要用 canvas `toDataURL` 当判据：Camoucat 的 canvas farbling 会每次随机化颜色（LeakWarning 里会提示），有时会把真码读成花屏。元素截图走合成器，不受影响。
+    - 二维码约 1 分钟过期；页面出现「请重新刷新二维码」就点「点击刷新」或重跑脚本。
+    - 招聘端先点「我要招聘」再点扫码；扫码 APP 账号身份要和 tab 对应。
+    - 登录态在 `/workspace/boss-profile`；出现验证码/风控就停，不自动解。
