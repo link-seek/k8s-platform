@@ -209,6 +209,7 @@ spec:
       dnsPolicy: ClusterFirst
       imagePullSecrets:
       - name: swr-pull
+      automountServiceAccountToken: false
       initContainers:
       - command:
         - sh
