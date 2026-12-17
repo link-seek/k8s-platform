@@ -32,14 +32,14 @@ spec:
           env:
             - {name: PIPELINE_MANAGED, value: "true"}
             - name: HCLOUD_AK
-              valueFrom: {secretKeyRef: {name: opencode-boss-test-env, key: HCLOUD_AK}}
+              valueFrom: {secretKeyRef: {name: opencode-boss-test-infisical, key: HCLOUD_AK}}
             - name: HCLOUD_SK
-              valueFrom: {secretKeyRef: {name: opencode-boss-test-env, key: HCLOUD_SK}}
+              valueFrom: {secretKeyRef: {name: opencode-boss-test-infisical, key: HCLOUD_SK}}
             - {name: LITELLM_BASE_URL, value: "http://opencode-go-policy.gateway.svc.cluster.local:14002"}
             - name: LITELLM_API_KEY
-              valueFrom: {secretKeyRef: {name: opencode-boss-test-env, key: LITELLM_API_KEY}}
+              valueFrom: {secretKeyRef: {name: opencode-boss-test-infisical, key: LITELLM_API_KEY}}
             - name: OPENCODE_SERVER_PASSWORD
-              valueFrom: {secretKeyRef: {name: opencode-boss-test-env, key: OPENCODE_SERVER_PASSWORD}}
+              valueFrom: {secretKeyRef: {name: opencode-boss-test-infisical, key: OPENCODE_SERVER_PASSWORD}}
             - {name: OPENCODE_SSH_ENABLE, value: "false"}
             - name: ACCEPTANCE_PROBE
               valueFrom: {secretKeyRef: {name: opencode-boss-test-infisical, key: ACCEPTANCE_PROBE}}
