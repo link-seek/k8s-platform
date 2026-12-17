@@ -13,3 +13,5 @@ resources:
 - rbac-opencode-team-agent.yaml
 - service-opencode-team.yaml
 - infisical-opencode-yingxin.yaml
+- infisical-opencode-team.yaml
+- infisical-opencode-xieyucheng.yaml
