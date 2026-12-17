@@ -8,3 +8,5 @@ resources:
 - svc-infisical.yaml
 - svc-infisical-postgres.yaml
 - svc-infisical-redis.yaml
+- infisical-backups-pvc.yaml
+- infisical-backup-cronjob.yaml
