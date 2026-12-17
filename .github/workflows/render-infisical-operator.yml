@@ -1,0 +1,79 @@
+name: render-infisical-operator
+# 一次性/可重复：把 infisical operator chart 渲染成 plain manifest 并提交到分支。
+# 用于 G3（本仓约定 plain manifest，不引入 HelmRelease）。
+on:
+  workflow_dispatch:
+    inputs:
+      chart_version:
+        description: "chart 版本"
+        default: "0.11.22"
+        required: true
+      image_repo:
+        description: "镜像仓库（SWR）"
+        default: "swr.cn-north-9.myhuaweicloud.com/link-seek/kubernetes-operator"
+        required: true
+      image_tag:
+        description: "镜像 tag"
+        default: "v0.11.22"
+        required: true
+      branch:
+        description: "目标分支"
+        default: "g3/operator-render"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: render-infisical-operator
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: install helm
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          helm version --short
+      - name: render
+        env:
+          CV: ${{ inputs.chart_version }}
+          REPO: ${{ inputs.image_repo }}
+          TAG: ${{ inputs.image_tag }}
+        run: |
+          set -euo pipefail
+          helm repo add infisical-helm-charts 'https://dl.cloudsmith.io/public/infisical/helm-charts/helm/charts/'
+          helm repo update >/dev/null
+          helm template infisical-operator infisical-helm-charts/secrets-operator \
+            --version "$CV" --namespace infisical-operator \
+            --set installCRDs=true \
+            --set scopedRBAC=false \
+            --set namespaceIsolation=true \
+            --set maxConcurrency=5 \
+            --set telemetry.serviceMonitor.enabled=false \
+            --set controllerManager.manager.image.repository="$REPO" \
+            --set controllerManager.manager.image.tag="$TAG" \
+            > /tmp/operator.yaml
+          echo "lines=$(wc -l < /tmp/operator.yaml)"
+          grep -n 'image:' /tmp/operator.yaml | head -3
+          grep -c 'kind: CustomResourceDefinition' /tmp/operator.yaml
+      - name: commit to branch
+        env:
+          BR: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          mkdir -p clusters/prod/apps-staged/infisical-operator
+          cp /tmp/operator.yaml clusters/prod/apps-staged/infisical-operator/operator.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -B "$BR"
+          git add clusters/prod/apps-staged/infisical-operator/operator.yaml
+          git commit -m "feat(infisical): G3 operator 渲染清单（chart $CV，image $TAG）"
+          git push -u origin "$BR"
+      - name: summary
+        run: |
+          echo "### rendered" >> "$GITHUB_STEP_SUMMARY"
+          echo "- lines: $(wc -l < /tmp/operator.yaml)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- image: $(grep -m1 'image:' /tmp/operator.yaml)" >> "$GITHUB_STEP_SUMMARY"
