@@ -5,76 +5,15 @@ metadata:
   namespace: opencode-xieyucheng
 automountServiceAccountToken: true
 ---
+# 集群级只读（定位用）：内置 view 不含 Secret/RBAC，也不含 nodes/Traefik CRD，见下方补充。
 apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
+kind: ClusterRoleBinding
 metadata:
-  name: opencode-xieyucheng-agent-flux
-  namespace: flux-system
-rules:
-- apiGroups: [kustomize.toolkit.fluxcd.io]
-  resources: [kustomizations]
-  verbs: [get, list, watch]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: opencode-xieyucheng-agent-flux
-  namespace: flux-system
+  name: opencode-xieyucheng-view
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: opencode-xieyucheng-agent-flux
-subjects:
-- kind: ServiceAccount
-  name: opencode-xieyucheng-agent
-  namespace: opencode-xieyucheng
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: opencode-xieyucheng-agent-gateway
-  namespace: gateway
-rules:
-- apiGroups: [apps]
-  resources: [deployments]
-  verbs: [get, list, watch]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: opencode-xieyucheng-agent-gateway
-  namespace: gateway
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: opencode-xieyucheng-agent-gateway
-subjects:
-- kind: ServiceAccount
-  name: opencode-xieyucheng-agent
-  namespace: opencode-xieyucheng
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: opencode-xieyucheng-agent-self
-  namespace: opencode-xieyucheng
-rules:
-- apiGroups: [""]
-  resources: [pods]
-  verbs: [get, list, watch]
-- apiGroups: [apps]
-  resources: [deployments]
-  verbs: [get, list, watch]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: opencode-xieyucheng-agent-self
-  namespace: opencode-xieyucheng
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: opencode-xieyucheng-agent-self
+  kind: ClusterRole
+  name: view
 subjects:
 - kind: ServiceAccount
   name: opencode-xieyucheng-agent
@@ -83,20 +22,41 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: opencode-xieyucheng-agent-nodes
+  name: opencode-xieyucheng-reader-extra
 rules:
 - apiGroups: [""]
   resources: [nodes]
   verbs: [get, list]
+- apiGroups:
+  - kustomize.toolkit.fluxcd.io
+  - helm.toolkit.fluxcd.io
+  - source.toolkit.fluxcd.io
+  - image.toolkit.fluxcd.io
+  - notification.toolkit.fluxcd.io
+  resources: ["*"]
+  verbs: [get, list, watch]
+- apiGroups: [traefik.io]
+  resources:
+  - ingressroutes
+  - ingressroutetcps
+  - ingressrouteudps
+  - middlewares
+  - middlewaretcps
+  - serversstransports
+  - serversstransporttcps
+  - tlsoptions
+  - tlsstores
+  - traefikservices
+  verbs: [get, list, watch]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: opencode-xieyucheng-agent-nodes
+  name: opencode-xieyucheng-reader-extra
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: opencode-xieyucheng-agent-nodes
+  name: opencode-xieyucheng-reader-extra
 subjects:
 - kind: ServiceAccount
   name: opencode-xieyucheng-agent

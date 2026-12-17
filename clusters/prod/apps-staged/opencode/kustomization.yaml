@@ -10,4 +10,5 @@ resources:
 - service-opencode-yingxin.yaml
 - namespace-opencode-team.yaml
 - deployment-opencode-team.yaml
+- rbac-opencode-team-agent.yaml
 - service-opencode-team.yaml

@@ -224,6 +224,7 @@ spec:
       dnsPolicy: ClusterFirst
       imagePullSecrets:
       - name: swr-pull
+      serviceAccountName: opencode-team-agent
       initContainers:
       - command:
         - /bin/sh
