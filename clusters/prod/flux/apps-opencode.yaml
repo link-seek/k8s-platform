@@ -6,8 +6,8 @@ metadata:
 spec:
   interval: 10m
   path: ./clusters/prod/apps-staged/opencode
-  # adoption：三实例原先命令式/Helm 渲染后静态存在，清单按线上 spec 逐字落盘。
-  prune: false
+  # adoption 完成：inventory 与 git 清单一致后开启 prune，删清单即回收权限/资源。
+  prune: true
   force: true
   wait: true
   timeout: 10m
