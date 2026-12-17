@@ -1,6 +1,6 @@
 # Flux source: chat-relay manifests 的 OCI 制品（应用仓自建自推，清单跟镜像走）。
 # 发布纪律：pin 不可变 manifest digest；升级 = 改 digest 的 PR。
-# release: chat-relay-manifests@sha256:02e74bca（含 SOPS 密文的 chat-relay-env）
+# release: chat-relay-manifests@sha256:3933f004d964（含 SOPS 密文的 chat-relay-env）
 #          镜像 swr…/chat-relay@sha256:a4a2efd8
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
@@ -11,4 +11,4 @@ spec:
   interval: 10m
   url: oci://swr.cn-north-9.myhuaweicloud.com/link-seek/chat-relay-manifests
   ref:
-    digest: sha256:02e74bca510f21a7869a8060a64e965345c558f8f65304851df7c17cb7a8ca72
+    digest: sha256:3933f004d964a750471c15aa490e898d66e09ee5b269947ef4757f837c60bdc4
