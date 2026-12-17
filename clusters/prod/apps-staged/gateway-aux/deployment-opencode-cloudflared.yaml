@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   labels:
     app: opencode-cloudflared
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
   name: opencode-cloudflared
   namespace: gateway
 spec:

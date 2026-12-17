@@ -4,3 +4,4 @@ resources:
 - deployment-browserless.yaml
 - deployment-opencode-cloudflared.yaml
 - service-browserless.yaml
+- infisical-opencode-tunnel.yaml
