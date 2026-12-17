@@ -6,3 +6,4 @@ resources:
 - service-opencode-boss-test.yaml
 - ingressroute-opencode-boss-test.yaml
 - configmap-opencode-boss-test-skill.yaml
+- configmap-opencode-entrypoint.yaml
