@@ -12,6 +12,7 @@ resources:
   - flux/apps-chat-relay.yaml
   - flux/apps-opencode-config.yaml
   - flux/apps-opencode.yaml
+  - flux/apps-opencode-boss-test.yaml
   - flux/apps-infisical.yaml
   - flux/apps-gateway-aux.yaml
   - flux/addons-kyverno.yaml
