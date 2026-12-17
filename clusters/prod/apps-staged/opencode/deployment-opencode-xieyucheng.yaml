@@ -10,6 +10,8 @@ metadata:
     ops.link-seek/role: ops-container
   labels:
     app: opencode
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
     app.kubernetes.io/instance: opencode-xieyucheng-opencode-xieyucheng
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: opencode

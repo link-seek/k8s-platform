@@ -2,7 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   labels:
-    app: opencode-team
+    app: opencode
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
     app.kubernetes.io/instance: opencode-team-opencode-team
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: opencode
