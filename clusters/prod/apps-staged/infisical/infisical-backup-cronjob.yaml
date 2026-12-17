@@ -1,0 +1,61 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: infisical-pg-backup
+  namespace: infisical
+  labels:
+    app: infisical-pg-backup
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: swr-pull
+          containers:
+            - name: pgdump
+              image: swr.cn-north-9.myhuaweicloud.com/link-seek/postgres@sha256:33aaef7032af664d3570377b9f73877a55caca56661da7297516287f238b6354
+              env:
+                - name: PGHOST
+                  value: infisical-postgres.infisical.svc.cluster.local
+                - name: PGUSER
+                  value: infisical
+                - name: PGDATABASE
+                  value: infisical
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: infisical-env
+                      key: POSTGRES_PASSWORD
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  TS=$(date -u +%Y%m%dT%H%M%SZ)
+                  pg_dump -Fc -f "/backups/infisical-$TS.dump"
+                  head -c 5 "/backups/infisical-$TS.dump" | grep -q PGDMP
+                  ls -l "/backups/infisical-$TS.dump"
+                  find /backups -name 'infisical-*.dump' -mtime +14 -delete || true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 512Mi
+              securityContext:
+                runAsUser: 0
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: infisical-backups
