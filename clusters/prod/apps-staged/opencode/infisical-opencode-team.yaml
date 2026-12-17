@@ -1,0 +1,48 @@
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalConnection
+metadata:
+  name: infisical
+  namespace: opencode-team
+spec:
+  address: http://infisical.infisical.svc.cluster.local:8080
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalAuth
+metadata:
+  name: reader
+  namespace: opencode-team
+spec:
+  infisicalConnectionRef:
+    name: infisical
+    namespace: opencode-team
+  method: universal
+  universal:
+    clientIdRef:
+      name: opencode-team-ua
+      namespace: opencode-team
+      key: clientId
+    clientSecretRef:
+      name: opencode-team-ua
+      namespace: opencode-team
+      key: clientSecret
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalStaticSecret
+metadata:
+  name: opencode-team-env
+  namespace: opencode-team
+spec:
+  infisicalAuthRef:
+    name: reader
+    namespace: opencode-team
+  syncOptions:
+    refreshInterval: 30s
+  sources:
+    - projectSlug: platform-opencode-team
+      environmentSlug: prod
+      secretPath: /
+  targets:
+    - name: opencode-team-env
+      namespace: opencode-team
+      kind: Secret
+      creationPolicy: Orphan
