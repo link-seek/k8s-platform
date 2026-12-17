@@ -14,6 +14,7 @@ resources:
   - flux/apps-opencode.yaml
   - flux/apps-opencode-boss-test.yaml
   - flux/apps-infisical.yaml
+  - flux/apps-infisical-operator.yaml
   - flux/apps-gateway-aux.yaml
   - flux/addons-kyverno.yaml
   - flux/addons-cert-manager.yaml
