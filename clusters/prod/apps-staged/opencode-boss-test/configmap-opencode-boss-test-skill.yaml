@@ -42,25 +42,29 @@ data:
             page.wait_for_timeout(500)
         page.locator("text=APP扫码登录").first.click()
 
-        data = None
+        shot = None
         for _ in range(45):
             page.wait_for_timeout(1000)
-            # 过期蒙层出现时点「点击刷新」
+            # 过期蒙层出现时点「点击刷新」，不要截它
             if page.get_by_text("请重新刷新二维码", exact=False).count():
                 try:
                     page.get_by_text("点击刷新", exact=False).first.click(timeout=3000)
                 except Exception:
                     pass
                 continue
-            data = page.evaluate("""() => {
-                const el = document.querySelector('.qr-img-box img');
-                if (!el || !el.complete || el.naturalWidth < 80) return null;
-                const c = document.createElement('canvas');
-                c.width = el.naturalWidth; c.height = el.naturalHeight;
-                c.getContext('2d').drawImage(el, 0, 0);
-                return c.toDataURL('image/png');
-            }""")
-            if not data:
+            el = page.query_selector(".qr-img-box img")
+            if not el:
+                continue
+            try:
+                shot = el.screenshot()          # 元素截图走合成器，绕开 canvas farbling
+            except Exception:
+                continue
+            # 占位条纹 ~1.5KB；真二维码 ~4KB+（200×200）
+            if len(shot) > 2500:
+                open("/workspace/boss_qr.png", "wb").write(shot)
+                print("saved /workspace/boss_qr.png", len(shot))
+                break
+        if not data:
                 continue
             raw = base64.b64decode(data.split(",", 1)[1])
             # 刚切 tab 时的占位条纹图 ~1.5KB；真二维码 ~4KB+。等到像素级真码再返回。
@@ -68,7 +72,7 @@ data:
                 open("/workspace/boss_qr.png", "wb").write(raw)
                 print("saved /workspace/boss_qr.png", len(raw))
                 break
-        if not data:
+        if not shot:
             raise SystemExit("QR not loaded")
     ```
 
@@ -86,7 +90,8 @@ data:
     ## 注意
 
     - 默认 tab 是「验证码登录/注册」，必须先点「APP扫码登录」。
-    - 刚切过去是**灰紫竖条纹占位图**（约 1.5KB PNG），不是二维码；要循环等到 canvas 导出的 PNG > 2500 字节才算真码。
+    - 刚切过去是**灰紫竖条纹占位图**（约 1.5KB PNG），不是二维码；要循环等到 **元素截图** PNG > 2500 字节才算真码。
+    - 不要用 canvas `toDataURL` 当判据：Camoucat 的 canvas farbling 会每次随机化颜色（LeakWarning 里会提示），有时会把真码读成花屏。元素截图走合成器，不受影响。
     - 二维码约 1 分钟过期；页面出现「请重新刷新二维码」就点「点击刷新」或重跑脚本。
     - 招聘端先点「我要招聘」再点扫码；扫码 APP 账号身份要和 tab 对应。
     - 登录态在 `/workspace/boss-profile`；出现验证码/风控就停，不自动解。
