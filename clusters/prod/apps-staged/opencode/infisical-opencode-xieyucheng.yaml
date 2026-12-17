@@ -1,0 +1,48 @@
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalConnection
+metadata:
+  name: infisical
+  namespace: opencode-xieyucheng
+spec:
+  address: http://infisical.infisical.svc.cluster.local:8080
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalAuth
+metadata:
+  name: reader
+  namespace: opencode-xieyucheng
+spec:
+  infisicalConnectionRef:
+    name: infisical
+    namespace: opencode-xieyucheng
+  method: universal
+  universal:
+    clientIdRef:
+      name: opencode-xieyucheng-ua
+      namespace: opencode-xieyucheng
+      key: clientId
+    clientSecretRef:
+      name: opencode-xieyucheng-ua
+      namespace: opencode-xieyucheng
+      key: clientSecret
+---
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalStaticSecret
+metadata:
+  name: opencode-xieyucheng-env
+  namespace: opencode-xieyucheng
+spec:
+  infisicalAuthRef:
+    name: reader
+    namespace: opencode-xieyucheng
+  syncOptions:
+    refreshInterval: 30s
+  sources:
+    - projectSlug: platform-opencode-xieyucheng
+      environmentSlug: prod
+      secretPath: /
+  targets:
+    - name: opencode-xieyucheng-env
+      namespace: opencode-xieyucheng
+      kind: Secret
+      creationPolicy: Orphan
