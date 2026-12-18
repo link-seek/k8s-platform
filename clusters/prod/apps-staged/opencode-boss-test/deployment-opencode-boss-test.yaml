@@ -24,7 +24,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: opencode
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-camoucat@sha256:468b058a019c04a41e451e8c51f94f90872a67c48c786d57aba550beffa63d88
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-camoucat@sha256:60344c51c9114cb05526d3c7fddf6fa0ed40714cc5127e6d143a68e55de8df2d
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "/entrypoint/entrypoint.sh"]
           args: ["serve", "--port", "4097", "--hostname", "0.0.0.0"]
