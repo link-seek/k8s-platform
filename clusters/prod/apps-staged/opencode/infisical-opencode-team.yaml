@@ -18,11 +18,11 @@ spec:
   method: universal
   universal:
     clientIdRef:
-      name: opencode-team-ua
+      name: opencode-team-own-ua
       namespace: opencode-team
       key: clientId
     clientSecretRef:
-      name: opencode-team-ua
+      name: opencode-team-own-ua
       namespace: opencode-team
       key: clientSecret
 ---

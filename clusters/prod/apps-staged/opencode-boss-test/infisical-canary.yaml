@@ -18,11 +18,11 @@ spec:
   method: universal
   universal:
     clientIdRef:
-      name: opencode-boss-test-ua
+      name: opencode-boss-test-own-ua
       namespace: opencode-boss-test
       key: clientId
     clientSecretRef:
-      name: opencode-boss-test-ua
+      name: opencode-boss-test-own-ua
       namespace: opencode-boss-test
       key: clientSecret
 ---

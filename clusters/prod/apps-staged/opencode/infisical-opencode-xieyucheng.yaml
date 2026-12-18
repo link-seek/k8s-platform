@@ -18,11 +18,11 @@ spec:
   method: universal
   universal:
     clientIdRef:
-      name: opencode-xieyucheng-ua
+      name: opencode-xieyucheng-own-ua
       namespace: opencode-xieyucheng
       key: clientId
     clientSecretRef:
-      name: opencode-xieyucheng-ua
+      name: opencode-xieyucheng-own-ua
       namespace: opencode-xieyucheng
       key: clientSecret
 ---
