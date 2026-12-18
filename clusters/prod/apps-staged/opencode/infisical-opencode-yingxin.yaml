@@ -18,11 +18,11 @@ spec:
   method: universal
   universal:
     clientIdRef:
-      name: opencode-yingxin-ua
+      name: opencode-yingxin-own-ua
       namespace: opencode-yingxin
       key: clientId
     clientSecretRef:
-      name: opencode-yingxin-ua
+      name: opencode-yingxin-own-ua
       namespace: opencode-yingxin
       key: clientSecret
 ---
