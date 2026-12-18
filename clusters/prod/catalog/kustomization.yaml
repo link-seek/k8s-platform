@@ -4,3 +4,4 @@ resources:
   - go-proxy.yaml
   - erpnext.yaml
   - cognee.yaml
+  - opencode-le.yaml

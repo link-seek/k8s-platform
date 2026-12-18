@@ -1,0 +1,31 @@
+# 应用编目：只写"从哪拉、装哪个 path"。清单真源 link-seek/opencode-le 的 deploy/。
+# 实例：le 的独立 OpenCode（ns opencode-le，le.linkseek.net.cn）。
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: opencode-le
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: oci://swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-le-manifests
+  ref:
+    tag: latest
+  secretRef:
+    name: swr-creds
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prod-app-opencode-le
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./
+  prune: true
+  wait: true
+  timeout: 10m
+  dependsOn:
+    - name: prod-namespaces
+  sourceRef:
+    kind: OCIRepository
+    name: opencode-le
