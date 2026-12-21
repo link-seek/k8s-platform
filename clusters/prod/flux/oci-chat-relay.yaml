@@ -11,4 +11,4 @@ spec:
   interval: 10m
   url: oci://swr.cn-north-9.myhuaweicloud.com/link-seek/chat-relay-manifests
   ref:
-    digest: sha256:f0fa64efa4adf630a74d967f6247d5c977d623ef98e986129f32406a5de37772
+    digest: sha256:162346300fdbe32fef047d81334b025ad834377dc7b5ad7b16e2cc21540f767a
