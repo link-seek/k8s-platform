@@ -162,7 +162,7 @@ spec:
             secretKeyRef:
               key: SMTP_PASS
               name: opencode-yingxin-env
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:ac6d39fdcb55cfc1ecdaebd2b0ea43a0b683d4c4db151979c02b0b07a59d58a5
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:3c8c1b30bf1722038ac1955065a4de50b7ec97e32d2f81d6a5e74a9645a6f999
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -221,7 +221,7 @@ spec:
         env:
         - name: LITELLM_BASE_URL
           value: http://opencode-go-policy.gateway.svc.cluster.local:14002
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:ac6d39fdcb55cfc1ecdaebd2b0ea43a0b683d4c4db151979c02b0b07a59d58a5
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:3c8c1b30bf1722038ac1955065a4de50b7ec97e32d2f81d6a5e74a9645a6f999
         imagePullPolicy: IfNotPresent
         name: init-dirs
         resources:
