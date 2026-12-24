@@ -87,6 +87,10 @@ spec:
           value: /opt/opencode-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         - name: PIPELINE_MANAGED
           value: 'true'
+        - name: INFISICAL_HOST
+          value: http://infisical.infisical.svc.cluster.local:8080
+        - name: INFISICAL_IDENTITY_ID
+          value: 1a28d4c8-187e-46d4-8888-4e4092f516dc
         - name: COGNEE_BASE_URL
           value: http://cognee.cognee-trial.svc.cluster.local:8001
         - name: COGNEE_BROKER_URL
