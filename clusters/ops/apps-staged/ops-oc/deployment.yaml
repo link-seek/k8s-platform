@@ -17,20 +17,20 @@ spec:
       initContainers:
         # CLI 层：与 chart 同构，把 tools-bin 的 /tools 铺进 emptyDir
         - name: tools
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:9db45d6d75852603c0eba6c148d7a304813fd515bb135215c4679db595b21038
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:71d7e20310aa5063ceac0399d1281cb124e5b0c835baf4dcf05fbce30e201fa2
           command: ["sh", "-c", "cp -a /tools/. /opt/tools/"]
           volumeMounts:
             - {name: tools, mountPath: /opt/tools}
         # 配置层：把 ops 手册铺进工作区（项目级 AGENTS.md）
         - name: ops-config
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:19b291fb87e6e7b44d065651b062cdbb06ed814b533a36e7564083c085606e68
           command: ["sh", "-c", "ln -sf /cfg/AGENTS.md /workspace/AGENTS.md"]
           volumeMounts:
             - {name: ops-cfg, mountPath: /cfg, readOnly: true}
             - {name: workspace, mountPath: /workspace}
       containers:
         - name: ops-oc
-          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:042bb76b05a1f4dcf328f8bd53046eb3c28193663be794ab00b030ec3534061b
+          image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:19b291fb87e6e7b44d065651b062cdbb06ed814b533a36e7564083c085606e68
           workingDir: /workspace
           args: ["serve", "--port", "4097", "--hostname", "0.0.0.0"]
           env:
