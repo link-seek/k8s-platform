@@ -7,7 +7,24 @@
 #   以及集群内 Service 网段（10.96.0.0/12，测试用集群内模型网关），否则 SSRF allowlist 拒绝出站。
 #   2026-12-08：hw41 已重装为 Talos CP，k3s（.41:6443/16443）永久失效，引用移除。
 # - api 额外开 OMNARA_KUBERNETES_POOLS_ENABLED=1；worker 负责真正下发机器 Pod（catalog 始终含 kubernetes）。
-# - memory 卷用 emptyDir：api/worker/maintenance 各挂各的（POC 不共享记忆；生产是 NFS RWX）。
+# - memory 卷用共享 RWX PVC（api/worker/maintenance 同挂 omnara-memory；Longhorn v1.13 RWX）。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: omnara-memory
+  namespace: omnara
+  labels:
+    app.kubernetes.io/name: omnara
+    app.kubernetes.io/part-of: omnara
+spec:
+  accessModes:
+    - ReadWriteMany
+  volumeMode: Filesystem
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 2Gi
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -114,7 +131,8 @@ spec:
             limits: {cpu: 2000m, memory: 4Gi}
       volumes:
         - name: memory
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: omnara-memory
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -178,7 +196,8 @@ spec:
             limits: {cpu: 4000m, memory: 8Gi}
       volumes:
         - name: memory
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: omnara-memory
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -239,7 +258,8 @@ spec:
             limits: {cpu: 1000m, memory: 1Gi}
       volumes:
         - name: memory
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: omnara-memory
 ---
 apiVersion: apps/v1
 kind: Deployment
