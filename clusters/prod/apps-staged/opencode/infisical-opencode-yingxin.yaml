@@ -15,16 +15,15 @@ spec:
   infisicalConnectionRef:
     name: infisical
     namespace: opencode-yingxin
-  method: universal
-  universal:
-    clientIdRef:
-      name: opencode-yingxin-own-ua
+  method: kubernetes
+  kubernetes:
+    identityIdRef:
+      name: infisical-identity-yingxin
       namespace: opencode-yingxin
-      key: clientId
-    clientSecretRef:
-      name: opencode-yingxin-own-ua
+      key: identityId
+    serviceAccountRef:
+      name: infisical-reader-yingxin
       namespace: opencode-yingxin
-      key: clientSecret
 ---
 apiVersion: secrets.infisical.com/v1beta1
 kind: InfisicalStaticSecret
