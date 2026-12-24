@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-token-reviewer
+  namespace: infisical
+---
+# Infisical 后端调 Kubernetes TokenReview API 校验 operator 出示的 SA token。
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: infisical-token-reviewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+  - kind: ServiceAccount
+    name: infisical-token-reviewer
+    namespace: infisical
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: infisical-token-reviewer
+  namespace: infisical
+  annotations:
+    kubernetes.io/service-account.name: infisical-token-reviewer
+type: kubernetes.io/service-account-token
+---
+# 每个 reader 一个 ServiceAccount（名字 = infisical-reader-<key>，与 link-seek/infisical terraform 对齐）。
+# gateway / cognee-trial 各有 2 个 reader，各用独立 SA。
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-reader-boss-test
+  namespace: opencode-boss-test
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-reader-cognee
+  namespace: cognee-trial
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-reader-cognee-broker
+  namespace: cognee-trial
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-reader-go-proxy
+  namespace: gateway
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-reader-team
+  namespace: opencode-team
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-reader-tunnel
+  namespace: gateway
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-reader-xieyucheng
+  namespace: opencode-xieyucheng
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-reader-yingxin
+  namespace: opencode-yingxin
