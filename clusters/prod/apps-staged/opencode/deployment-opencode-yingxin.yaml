@@ -86,6 +86,8 @@ spec:
           value: yingxin
         - name: COGNEE_ALLOW_DEFAULT_IDENTITY
           value: '1'
+        - name: COGNEE_CAPTURE_MODE
+          value: add
         - name: COGNEE_IDLE_DEBOUNCE_MS
           value: '60000'
         - name: COGNEE_MIN_TRANSCRIPT_CHARS
@@ -162,7 +164,7 @@ spec:
             secretKeyRef:
               key: SMTP_PASS
               name: opencode-yingxin-env
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:19b291fb87e6e7b44d065651b062cdbb06ed814b533a36e7564083c085606e68
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:932204df1d498440ff97a683baa12372d876a73b3120e2bb4f8bd81622918ba4
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -221,7 +223,7 @@ spec:
         env:
         - name: LITELLM_BASE_URL
           value: http://opencode-go-policy.gateway.svc.cluster.local:14002
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:19b291fb87e6e7b44d065651b062cdbb06ed814b533a36e7564083c085606e68
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:932204df1d498440ff97a683baa12372d876a73b3120e2bb4f8bd81622918ba4
         imagePullPolicy: IfNotPresent
         name: init-dirs
         resources:
