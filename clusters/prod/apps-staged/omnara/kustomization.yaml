@@ -9,5 +9,4 @@ resources:
 - app.yaml
 - machines-rbac.yaml
 - omnara-env.enc.yaml
-- omnara-poc-tls.enc.yaml
 - swr-pull.enc.yaml
