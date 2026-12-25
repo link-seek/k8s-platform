@@ -1,7 +1,7 @@
 # api / worker / maintenance / web。
 # - 公共 env：DB（密码插值）/redis/S3（集群内 rustfs）/PUBLIC_URL/加密/签名；POC 开 insecure dev
 #   （http、console 邮件），生产用生产 overlay 的值。
-# - 公网入口 omnara.xieyucheng.top（Cloudflare Tunnel）；OMNARA_PUBLIC_URL 必须与之完全一致，
+# - 公网入口 omnara.xieyucheng.top（Traefik edge 直连，IngressRoute 见 prod-app-ingress-ali）；OMNARA_PUBLIC_URL 必须与之完全一致，
 #   否则 api 的 Host/CSRF 校验和前端绝对 URL 都会指向不可达的 nip.io 地址。
 # - OMNARA_PRIVATE_ENDPOINT_CIDRS 含本集群（192.168.1.76:6443）、ops 集群（192.168.1.69:6443）
 #   以及集群内 Service 网段（10.96.0.0/12，测试用集群内模型网关），否则 SSRF allowlist 拒绝出站。
