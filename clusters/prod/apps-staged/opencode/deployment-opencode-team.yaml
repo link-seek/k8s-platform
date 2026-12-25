@@ -137,6 +137,8 @@ spec:
           value: team
         - name: COGNEE_ALLOW_DEFAULT_IDENTITY
           value: '1'
+        - name: COGNEE_CAPTURE_MODE
+          value: add
         - name: COGNEE_BROKER_URL
           value: http://cognee-token-broker.cognee-trial.svc.cluster.local:8787
         - name: COGNEE_BROKER_TOKEN
@@ -159,7 +161,7 @@ spec:
             secretKeyRef:
               key: SMTP_PASS
               name: opencode-team-env
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-team@sha256:e47d35bb26ef012b84490e9ace53b85ca26703a56113b54737d17701d0eb8092
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-team@sha256:e3d3483a01a47c7c7235504ca3298780f93f13b5769f5e9ee43220edbce47c33
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -232,7 +234,7 @@ spec:
         - /bin/sh
         - -c
         - cp -a /root/. /seed/
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-team@sha256:e47d35bb26ef012b84490e9ace53b85ca26703a56113b54737d17701d0eb8092
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-team@sha256:e3d3483a01a47c7c7235504ca3298780f93f13b5769f5e9ee43220edbce47c33
         imagePullPolicy: IfNotPresent
         name: root-home-seed
         resources:
