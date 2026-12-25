@@ -8,8 +8,6 @@ resources:
 - jobs.yaml
 - app.yaml
 - machines-rbac.yaml
-- tunnel.yaml
 - omnara-env.enc.yaml
-- omnara-tunnel.enc.yaml
 - omnara-poc-tls.enc.yaml
 - swr-pull.enc.yaml
