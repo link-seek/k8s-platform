@@ -5,3 +5,4 @@ resources:
   - erpnext.yaml
   - cognee.yaml
   - opencode-le.yaml
+  - dsh.yaml
