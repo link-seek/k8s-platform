@@ -211,7 +211,7 @@ spec:
           value: /root/.kube/ops-config
         - name: PEER_TALOSCONFIG
           value: /root/.talos/ops-config
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:5c9ad1f98adc47dd4b5a19a4f03a30bf69fe41b6169befe4e50eeeb8927d3fa2
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:634fcc57d00c17aad1b8574f63203beb1a1256f3893770a27670ecd246c28c45
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -298,7 +298,7 @@ spec:
         - -c
         - mkdir -p /workspace /root/.local/share/opencode && chown root:root /workspace
           /root/.local/share/opencode || true
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:5c9ad1f98adc47dd4b5a19a4f03a30bf69fe41b6169befe4e50eeeb8927d3fa2
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:634fcc57d00c17aad1b8574f63203beb1a1256f3893770a27670ecd246c28c45
         imagePullPolicy: IfNotPresent
         name: init-dirs
         resources:
@@ -325,7 +325,7 @@ spec:
             secretKeyRef:
               key: kubeconfig
               name: b-kubeconfig
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:5c9ad1f98adc47dd4b5a19a4f03a30bf69fe41b6169befe4e50eeeb8927d3fa2
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:634fcc57d00c17aad1b8574f63203beb1a1256f3893770a27670ecd246c28c45
         imagePullPolicy: IfNotPresent
         name: kubeconfig
         resources:
@@ -352,7 +352,7 @@ spec:
             secretKeyRef:
               key: talosconfig
               name: b-talosconfig
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:5c9ad1f98adc47dd4b5a19a4f03a30bf69fe41b6169befe4e50eeeb8927d3fa2
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:634fcc57d00c17aad1b8574f63203beb1a1256f3893770a27670ecd246c28c45
         imagePullPolicy: IfNotPresent
         name: talosconfig
         resources:
