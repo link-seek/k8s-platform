@@ -32,12 +32,6 @@ type: kubernetes.io/service-account-token
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: infisical-reader-boss-test
-  namespace: opencode-boss-test
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
   name: infisical-reader-cognee
   namespace: cognee-trial
 ---
