@@ -216,7 +216,7 @@ spec:
           value: /root/.kube/ops-config
         - name: PEER_TALOSCONFIG
           value: /root/.talos/ops-config
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:3525880d191a92a4f84a36be1cafdc6e7eca58ba71a7ff4550332821133f487c
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:0269090a0f8d859ec246cfc041e5a0ebc407b29373f37aa9fc166984f3d1e4b1
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -279,7 +279,7 @@ spec:
         - /bin/sh
         - -c
         - cp -a /tools/. /opt/opencode-tools/
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:71d7e20310aa5063ceac0399d1281cb124e5b0c835baf4dcf05fbce30e201fa2
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools-bin@sha256:a8978e59c9805636ce9e454dcb318eb366276f76ce82e66712b710697024c0fb
         imagePullPolicy: IfNotPresent
         name: tools
         resources:
@@ -305,7 +305,7 @@ spec:
         - -c
         - mkdir -p /workspace /root/.local/share/opencode && chown root:root /workspace
           /root/.local/share/opencode || true
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:3525880d191a92a4f84a36be1cafdc6e7eca58ba71a7ff4550332821133f487c
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:0269090a0f8d859ec246cfc041e5a0ebc407b29373f37aa9fc166984f3d1e4b1
         imagePullPolicy: IfNotPresent
         name: init-dirs
         resources:
@@ -332,7 +332,7 @@ spec:
             secretKeyRef:
               key: kubeconfig
               name: b-kubeconfig
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:3525880d191a92a4f84a36be1cafdc6e7eca58ba71a7ff4550332821133f487c
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:0269090a0f8d859ec246cfc041e5a0ebc407b29373f37aa9fc166984f3d1e4b1
         imagePullPolicy: IfNotPresent
         name: kubeconfig
         resources:
@@ -359,7 +359,7 @@ spec:
             secretKeyRef:
               key: talosconfig
               name: b-talosconfig
-        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:3525880d191a92a4f84a36be1cafdc6e7eca58ba71a7ff4550332821133f487c
+        image: swr.cn-north-9.myhuaweicloud.com/link-seek/opencode-tools@sha256:0269090a0f8d859ec246cfc041e5a0ebc407b29373f37aa9fc166984f3d1e4b1
         imagePullPolicy: IfNotPresent
         name: talosconfig
         resources:
