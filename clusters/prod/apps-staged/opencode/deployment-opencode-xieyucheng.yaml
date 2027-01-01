@@ -112,6 +112,11 @@ spec:
           value: '80'
         - name: COGNEE_DEBUG
           value: '1'
+        # 记忆 outbox 队列落容器本地盘：agent 的持久化目录（opencode.db）已在
+        # 同一块 Longhorn RWX(NFS4) 上，队列再摞上去会放大 NFS 抖动；队列本身是
+        # best-effort，回收见 opencode-cognee#22（锁会自愈，重启丢未上送的捕获）。
+        - name: COGNEE_STATE_DIR
+          value: /var/run/cognee-outbox
         - name: LITELLM_BASE_URL
           value: http://opencode-go-policy.gateway.svc.cluster.local:14002
         - name: COROUTER_BASE_URL
@@ -259,6 +264,8 @@ spec:
           name: prod-work
         - mountPath: /root/.local/share/opencode
           name: prod-data
+        - mountPath: /var/run/cognee-outbox
+          name: cognee-outbox
         - mountPath: /entrypoint
           name: entrypoint
         - mountPath: /opt/opencode-tools
@@ -389,3 +396,5 @@ spec:
         name: peer-kube
       - emptyDir: {}
         name: peer-talos
+      - emptyDir: {}
+        name: cognee-outbox
